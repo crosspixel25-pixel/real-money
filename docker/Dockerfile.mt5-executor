@@ -1,0 +1,24 @@
+# Windows VPS execution image (build on the Windows host, not in CI/Linux)
+# The MT5 Python package talks to a locally installed MetaTrader 5 terminal.
+# Base image example: mcr.microsoft.com/windows/servercore:ltsc2022
+FROM mcr.microsoft.com/windows/servercore:ltsc2022
+
+SHELL ["powershell", "-Command"]
+RUN Set-ExecutionPolicy Bypass -Scope Process -Force; \
+    Invoke-WebRequest https://www.python.org/ftp/python/3.12.7/python-3.12.7-amd64.exe -OutFile python.exe; \
+    Start-Process -Wait -FilePath .\python.exe -ArgumentList '/quiet InstallAllUsers=1 PrependPath=1'; \
+    Remove-Item python.exe
+
+WORKDIR C:\\bomeki
+COPY backend\requirements.txt .\requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir MetaTrader5==5.0.4874
+
+COPY trading_engine .\trading_engine
+COPY backend .\backend
+COPY config .\config
+CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Prerequisites on the VPS:
+#   1. Install the MT5 terminal from your broker and log in to the DEMO account once manually.
+#   2. Tools > Options > Expert Advisors > allow automated trading; enable "Algo Trading" in the toolbar.
+#   3. Set MT5_LOGIN / MT5_PASSWORD / MT5_SERVER (or leave blank to attach to the already-logged-in terminal).

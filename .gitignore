@@ -1,0 +1,28 @@
+# dependencies / build output
+node_modules/
+.next/
+out/
+build/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# local databases, logs, secrets
+*.db
+*.db-journal
+*.sqlite3
+logs/
+*.log
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

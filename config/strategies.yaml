@@ -1,0 +1,31 @@
+strategies:
+  - name: scalping
+    enabled: true
+    timeframe: M1
+    notes: "Tight stops, spread-sensitive; disabled on wide-spread accounts"
+  - name: trend_following
+    enabled: true
+    timeframe: H1
+  - name: ma_crossover
+    enabled: true
+    timeframe: M15
+  - name: rsi_reversal
+    enabled: true
+    timeframe: M15
+  - name: macd_confirmation
+    enabled: true
+    timeframe: M30
+  - name: breakout
+    enabled: true
+    timeframe: M15
+  - name: multi_timeframe
+    enabled: true
+    timeframe: M15
+    confirm_timeframes: [H1, H4]
+
+ai_analysis:
+  enabled: true
+  role: filter_and_ranker        # never a signal generator, never bypasses risk
+  min_signal_quality: 60
+  max_spread_atr_ratio: 0.25
+  llm_narration: false           # optional; narrative only, cannot change decisions

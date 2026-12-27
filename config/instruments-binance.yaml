@@ -1,0 +1,51 @@
+# Binance instrument configuration. Quantities are base units (BTC, ETH ...),
+# so quantity = risk_budget / stop_distance. Exchange filters (LOT_SIZE stepSize,
+# PRICE_FILTER tickSize, NOTIONAL minNotional) are read live from /exchangeInfo and
+# always win over these defaults.
+instruments:
+  - symbol: BTCUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 2000        # 2000 * 0.01 = $20 wide book -> skip
+    atr_multiplier_sl: 2.0
+    atr_multiplier_tp: 4.0
+    min_atr_pct: 0.08
+    max_atr_pct: 8.0
+    sessions: [sydney, tokyo, london, new_york]   # crypto is 24/7
+
+  - symbol: ETHUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 1500
+    atr_multiplier_sl: 2.0
+    atr_multiplier_tp: 4.0
+
+  - symbol: SOLUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 1500
+
+  - symbol: BNBUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 1500
+
+  - symbol: XRPUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 2000
+
+  - symbol: ADAUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 2000
+
+  - symbol: DOGEUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 2500
+
+  - symbol: LINKUSDT
+    asset_class: crypto
+    timeframe: M15
+    max_spread_points: 2000

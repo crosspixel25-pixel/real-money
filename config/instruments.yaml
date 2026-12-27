@@ -1,0 +1,99 @@
+# Per-instrument trading configuration. The engine merges these with live broker specs
+# discovered through MT5 (digits, tick size/value, volume limits, stops level).
+instruments:
+  - symbol: EURUSD
+    asset_class: forex
+    enabled: true
+    timeframe: M15
+    confirm_timeframes: [M15, H1]
+    max_spread_points: 20
+    atr_multiplier_sl: 1.5
+    atr_multiplier_tp: 3.0
+    min_atr_pct: 0.03
+    max_atr_pct: 2.0
+    sessions: [london, new_york]
+
+  - symbol: GBPUSD
+    asset_class: forex
+    enabled: true
+    timeframe: M15
+    max_spread_points: 25
+    atr_multiplier_sl: 1.5
+    atr_multiplier_tp: 3.0
+    sessions: [london, new_york]
+
+  - symbol: USDJPY
+    asset_class: forex
+    enabled: true
+    timeframe: M15
+    max_spread_points: 25
+    atr_multiplier_sl: 1.5
+    atr_multiplier_tp: 3.0
+    sessions: [tokyo, london]
+
+  - symbol: XAUUSD
+    asset_class: metal
+    enabled: true
+    timeframe: M15
+    max_spread_points: 35
+    atr_multiplier_sl: 1.5
+    atr_multiplier_tp: 3.0
+    min_atr_pct: 0.05
+    max_atr_pct: 3.0
+    sessions: [london, new_york]
+
+  - symbol: XAGUSD
+    asset_class: metal
+    enabled: true
+    timeframe: M15
+    max_spread_points: 40
+    atr_multiplier_sl: 1.8
+    atr_multiplier_tp: 3.6
+    sessions: [london, new_york]
+
+  - symbol: BTCUSD
+    asset_class: crypto
+    enabled: true
+    timeframe: M15
+    max_spread_points: 500
+    atr_multiplier_sl: 2.0
+    atr_multiplier_tp: 4.0
+    min_atr_pct: 0.15
+    max_atr_pct: 12.0
+    sessions: [sydney, tokyo, london, new_york]
+
+  - symbol: ETHUSD
+    asset_class: crypto
+    enabled: true
+    timeframe: M15
+    max_spread_points: 300
+    atr_multiplier_sl: 2.0
+    atr_multiplier_tp: 4.0
+    sessions: [sydney, tokyo, london, new_york]
+
+  - symbol: US30
+    asset_class: index
+    enabled: true
+    timeframe: M15
+    max_spread_points: 300
+    atr_multiplier_sl: 1.5
+    atr_multiplier_tp: 3.0
+    sessions: [new_york]
+
+  - symbol: NAS100
+    asset_class: index
+    enabled: true
+    timeframe: M15
+    max_spread_points: 300
+    atr_multiplier_sl: 1.5
+    atr_multiplier_tp: 3.0
+    sessions: [new_york]
+
+  - symbol: SPX500
+    asset_class: index
+    enabled: true
+    timeframe: M15
+    max_spread_points: 200
+    atr_multiplier_sl: 1.5
+    atr_multiplier_tp: 3.0
+    sessions: [new_york]

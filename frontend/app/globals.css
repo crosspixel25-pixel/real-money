@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- palettes ---------- */
+:root, [data-theme="dark"] {
+  --t-bg: 5 7 10;      --t-panel: 11 15 20;   --t-panel2: 16 23 32;
+  --t-line: 27 37 50;  --t-text: 230 237 243; --t-dim: 139 155 176;
+  --t-accent: 0 224 138; --t-blue: 90 160 255; --t-red: 255 95 110;
+  --t-amber: 245 165 36; --t-violet: 168 85 247;
+  --t-on-accent: 3 12 8; --t-on-danger: 15 4 6;
+  --t-glow: 0 0 0;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --t-bg: 244 247 251;  --t-panel: 255 255 255; --t-panel2: 238 243 249;
+  --t-line: 208 218 230; --t-text: 16 24 38;   --t-dim: 90 106 128;
+  --t-accent: 4 120 87;  --t-blue: 29 78 216;  --t-red: 190 18 60;
+  --t-amber: 161 98 7;   --t-violet: 109 40 217;
+  --t-on-accent: 255 255 255; --t-on-danger: 255 255 255;
+  --t-glow: 255 255 255;
+  color-scheme: light;
+}
+
+html, body { background: rgb(var(--t-bg)); color: rgb(var(--t-text)); }
+body { font-feature-settings: "tnum" 1; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgb(var(--t-panel)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--t-line)); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--t-dim)); }
+
+.panel { @apply bg-terminal-panel border border-terminal-line rounded-lg; }
+.panel-head { @apply flex items-center justify-between px-3 py-2 border-b border-terminal-line; }
+.panel-title { @apply text-[11px] uppercase tracking-[0.18em] text-terminal-dim font-semibold; }
+.num { @apply font-mono tabular-nums; }
+.th { @apply text-[10px] uppercase tracking-wider text-terminal-dim font-semibold text-left py-1.5 px-2; }
+.td { @apply py-1.5 px-2 text-[12px] border-t border-terminal-line/60; }
+.pos { @apply text-terminal-accent; }
+.neg { @apply text-terminal-red; }
+.btn { @apply px-2.5 py-1 rounded text-[11px] font-semibold border transition-colors; }
+.btn-ghost { @apply border-terminal-line text-terminal-dim hover:text-terminal-text hover:border-terminal-dim; }
+.btn-danger { @apply border-terminal-red/50 text-terminal-red hover:bg-terminal-red/10; }
+.btn-accent { @apply border-terminal-accent/50 text-terminal-accent hover:bg-terminal-accent/10; }
+.grid-bg {
+  background-image: linear-gradient(rgb(var(--t-line) / 0.35) 1px, transparent 1px),
+                    linear-gradient(90deg, rgb(var(--t-line) / 0.35) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* solid buttons keep readable text in both themes */
+.solid-accent { background: rgb(var(--t-accent)); color: rgb(var(--t-on-accent)); }
+.solid-danger { background: rgb(var(--t-red)); color: rgb(var(--t-on-danger)); }
+.solid-accent:hover, .solid-danger:hover { filter: brightness(1.08); }
+
+/* soft tinted panels (used for the hero and status cards) */
+.tint-accent { background: rgb(var(--t-accent) / 0.08); }
+.tint-blue   { background: rgb(var(--t-blue) / 0.08); }
+.tint-amber  { background: rgb(var(--t-amber) / 0.10); }
+.tint-red    { background: rgb(var(--t-red) / 0.08); }

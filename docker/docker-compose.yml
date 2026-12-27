@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bomeki
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bomeki}
+      POSTGRES_DB: bomeki
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bomeki"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://bomeki:${POSTGRES_PASSWORD:-bomeki}@db:5432/bomeki
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-32-characters}
+      TRADING_MODE: ${TRADING_MODE:-paper}
+      DATA_SOURCE: ${DATA_SOURCE:-auto}
+      INITIAL_CAPITAL: ${INITIAL_CAPITAL:-95}
+      ALLOW_SYNTHETIC_DATA: ${ALLOW_SYNTHETIC_DATA:-true}
+      SESSION_FILTER_ENABLED: ${SESSION_FILTER_ENABLED:-true}
+      SEED_DEMO_USER: ${SEED_DEMO_USER:-false}
+    ports: ["8000:8000"]
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      BACKEND_URL: http://api:8000
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:

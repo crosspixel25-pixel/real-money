@@ -1,0 +1,22 @@
+# Default risk configuration. The RiskManager is the final authority on every order.
+risk:
+  risk_per_trade_pct: 0.25      # % of equity risked at the stop
+  max_daily_loss_pct: 1.0       # daily loss lock
+  max_open_positions: 1
+  max_trades_per_day: 3
+  max_drawdown_pct: 5.0         # peak-to-trough drawdown lock
+  min_risk_reward: 2.0          # reject anything below 1:2
+  require_stop_loss: true
+
+# Never enabled by design: martingale, grid recovery, averaging down.
+forbidden:
+  - martingale
+  - grid_recovery
+  - averaging_down
+  - removing_stop_loss
+  - increasing_risk_to_meet_min_lot
+
+position_sizing:
+  method: fixed_fractional_risk
+  # volume = floor((equity * risk%) / (sl_distance / tick_size * tick_value) / volume_step) * volume_step
+  # if the result is below the broker minimum the trade is SKIPPED - never upsized.
