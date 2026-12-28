@@ -75,6 +75,8 @@ export default function Guide({ snap, onRefresh, onHome }: {
   const [server, setServer] = useState("");
   const [terminalPath, setTerminalPath] = useState("");
   const [showHelp, setShowHelp] = useState(false);
+  const [keyTest, setKeyTest] = useState<any>(null);
+  const [testing, setTesting] = useState(false);
 
   const [busy, setBusy] = useState<"" | "save" | "test" | "start">("");
   const [error, setError] = useState("");
@@ -111,6 +113,19 @@ export default function Guide({ snap, onRefresh, onHome }: {
       setBusy("");
     }
   }, [venue, label, choice.title, testnet, leverage, apiKey, apiSecret, login, password, server, terminalPath, onRefresh]);
+
+  /* ---------------- test the keys before saving anything ---------------- */
+  const testKeys = useCallback(async () => {
+    setTesting(true); setKeyTest(null); setError("");
+    try {
+      const r = await api.checkKeys({ venue, api_key: apiKey.trim(), api_secret: apiSecret.trim(), testnet, leverage });
+      setKeyTest(r);
+    } catch (e: any) {
+      setKeyTest({ ok: false, error: e.message, hint: "The server could not run the check." });
+    } finally {
+      setTesting(false);
+    }
+  }, [venue, apiKey, apiSecret, testnet, leverage]);
 
   /* ---------------- test ---------------- */
   const runTest = useCallback(async (id: number) => {
@@ -256,9 +271,74 @@ export default function Guide({ snap, onRefresh, onHome }: {
                     <li>Under <b>Restrict access to trusted IPs</b>, enter your server's IP address.</li>
                     <li>Copy the key and the secret here. The secret is only shown once.</li>
                     {testnet && <li>Using testnet? Get free test coins and separate keys at <b>testnet.binance.vision</b>.</li>}
+                    <li>
+                      <a href="/binance.html" target="_blank" rel="noopener" className="text-terminal-accent underline">
+                        Open the full linking guide
+                      </a>{" "}
+                      — every permission, every error message, explained.
+                    </li>
                   </ol>
                 )}
               </div>
+              <div className="rounded-lg border border-terminal-line p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={testKeys} disabled={testing || !apiKey.trim() || !apiSecret.trim()}
+                    className="px-3 py-1.5 rounded-lg border border-terminal-accent/60 text-terminal-accent text-[12px] font-semibold hover:bg-terminal-accent/10 disabled:opacity-40">
+                    {testing ? "Asking Binance…" : "Test these keys now"}
+                  </button>
+                  <span className="text-[11px] text-terminal-dim">
+                    Sends a real request to Binance and saves nothing. Do this before saving the account.
+                  </span>
+                </div>
+
+                {keyTest && (
+                  <div className="mt-2.5 text-[12px] leading-relaxed">
+                    <div className={keyTest.ok ? "text-terminal-accent font-semibold" : "text-terminal-red font-semibold"}>
+                      {keyTest.ok
+                        ? keyTest.public_data_only
+                          ? "Connected to Binance — public prices only (no key permissions yet)."
+                          : "Keys work: Binance accepted them."
+                        : "Binance refused these keys."}
+                    </div>
+                    {keyTest.ok && !keyTest.public_data_only && (
+                      <div className="mt-1 text-terminal-text/85">
+                        Balance <b>{keyTest.balance ?? "—"} {keyTest.currency ?? ""}</b>
+                        {" · can trade: "}<b>{String(keyTest.checks?.find((c: any) => c.can_trade !== undefined)?.can_trade ?? "unknown")}</b>
+                        {" · can withdraw: "}
+                        <b className={keyTest.withdrawal_permission ? "text-terminal-red" : "text-terminal-accent"}>
+                          {keyTest.withdrawal_permission ? "YES — turn this off" : "no (correct)"}
+                        </b>
+                      </div>
+                    )}
+                    {!!keyTest.checks?.length && (
+                      <ul className="mt-1 space-y-0.5">
+                        {keyTest.checks.map((c: any, i: number) => (
+                          <li key={i} className="flex gap-1.5">
+                            <span className={c.ok ? "text-terminal-accent" : "text-terminal-red"}>{c.ok ? "✓" : "✕"}</span>
+                            <span>{CHECK_LABEL[c.check] ?? c.check}{c.symbols ? ` (${c.symbols} symbols)` : ""}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {keyTest.error && (
+                      <div className="mt-1 rounded border border-terminal-red/40 bg-terminal-red/5 px-2 py-1.5">
+                        <b>{keyTest.error}</b>
+                        {keyTest.hint && <div className="mt-0.5">{keyTest.hint}</div>}
+                      </div>
+                    )}
+                    {keyTest.warning && (
+                      <div className="mt-1 rounded border border-terminal-amber/50 bg-terminal-amber/5 px-2 py-1.5 text-terminal-amber">
+                        {keyTest.warning}: this key can move funds out of your account.
+                      </div>
+                    )}
+                    {keyTest.next_step && <div className="mt-1 text-terminal-dim">{keyTest.next_step}</div>}
+                    <a href="/binance.html" target="_blank" rel="noopener" className="mt-1 inline-block text-terminal-accent underline">
+                      open the step-by-step linking guide
+                    </a>
+                  </div>
+                )}
+              </div>
+
               <p className="text-[11.5px] text-terminal-dim leading-relaxed">
                 No key yet? Leave both boxes empty and continue: you will get <b>real Binance prices with practice money</b>,
                 which is a perfectly good way to watch the bot work.

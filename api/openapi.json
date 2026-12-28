@@ -6,6 +6,66 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/auth/mode": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Auth Mode",
+        "description": "Tells the login screen what to ask for. Public on purpose: no account data, just the shape.",
+        "operationId": "auth_mode_api_auth_mode_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/passcode": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Passcode Login",
+        "description": "Sign in with the single password. Same account, same token as /login.",
+        "operationId": "passcode_login_api_auth_passcode_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasscodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/register": {
       "post": {
         "tags": [
@@ -411,6 +471,74 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AccountIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/accounts/check-keys": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Check Keys",
+        "description": "Test Binance keys without saving them.\n\nThe onboarding flow is paste \u2192 **test** \u2192 save, so a typo or the wrong permission is caught before\na broken account exists. This performs real signed requests (ping, exchange info, account read);\nit never places an order and never stores the key.",
+        "operationId": "check_keys_api_accounts_check_keys_post",
+        "parameters": [
+          {
+            "name": "limit_per_minute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit Per Minute"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyCheckIn"
               }
             }
           }
@@ -3597,6 +3725,50 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "KeyCheckIn": {
+        "properties": {
+          "venue": {
+            "type": "string",
+            "title": "Venue",
+            "description": "binance_spot | binance_futures",
+            "default": "binance_spot"
+          },
+          "api_key": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Api Key",
+            "description": "the API key from Binance"
+          },
+          "api_secret": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Api Secret",
+            "description": "the secret shown once at creation"
+          },
+          "testnet": {
+            "type": "boolean",
+            "title": "Testnet",
+            "default": false
+          },
+          "quote_asset": {
+            "type": "string",
+            "title": "Quote Asset",
+            "default": "USDT"
+          },
+          "leverage": {
+            "type": "integer",
+            "title": "Leverage",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key",
+          "api_secret"
+        ],
+        "title": "KeyCheckIn",
+        "description": "Keys to verify *before* anything is written to the database."
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -3630,6 +3802,21 @@
           "balance"
         ],
         "title": "PaperBalanceIn"
+      },
+      "PasscodeIn": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Password",
+            "description": "the single personal password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "PasscodeIn"
       },
       "RebalanceIn": {
         "properties": {

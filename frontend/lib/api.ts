@@ -37,6 +37,7 @@ async function request(path: string, init: RequestInit = {}) {
 
 export const api = {
   authMode: () => request("/api/auth/mode"),
+  checkKeys: (body: any) => request("/api/accounts/check-keys", { method: "POST", body: JSON.stringify(body) }),
   passcode: (password: string) =>
     request("/api/auth/passcode", { method: "POST", body: JSON.stringify({ password }) }),
   login: (email: string, password: string) =>

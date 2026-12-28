@@ -37,6 +37,16 @@ class AccountIn(BaseModel):
     terminal_path: str = ""
 
 
+class KeyCheckIn(BaseModel):
+    """Keys to verify *before* anything is written to the database."""
+    venue: str = Field(default="binance_spot", description="binance_spot | binance_futures")
+    api_key: str = Field(min_length=10, description="the API key from Binance")
+    api_secret: str = Field(min_length=10, description="the secret shown once at creation")
+    testnet: bool = False
+    quote_asset: str = "USDT"
+    leverage: int = 1
+
+
 def _public(a: BrokerAccount) -> dict:
     return {
         "id": a.id, "label": a.label, "venue": a.venue, "broker": a.broker, "server": a.server,
@@ -69,6 +79,31 @@ def list_accounts(user: User = Depends(get_current_user), db: Session = Depends(
             item["label"] = "Paper simulator (built-in)"
             out.append(item)
     return out
+
+
+@router.post("/check-keys")
+def check_keys(body: KeyCheckIn):
+    """Test Binance keys without saving them.
+
+    The onboarding flow is paste → **test** → save, so a typo or the wrong permission is caught before
+    a broken account exists. This performs real signed requests (ping, exchange info, account read);
+    it never places an order and never stores the key.
+    """
+    if not body.venue.startswith("binance"):
+        raise HTTPException(status_code=422, detail="this check is for Binance keys only")
+    market = "futures" if body.venue.endswith("futures") else "spot"
+    broker = BinanceBroker(body.api_key.strip(), body.api_secret.strip(), market=market,
+                           testnet=bool(body.testnet), quote_asset=body.quote_asset or "USDT",
+                           leverage=body.leverage or 1)
+    report = broker.diagnose()
+    report["next_step"] = ("Save it — then set risk per trade before switching to live."
+                           if report.get("ok") and not report.get("public_data_only")
+                           else report.get("hint") or "Fix the item above, then test again.")
+    if report.get("withdrawal_permission") is True:
+        report["next_step"] = ("This key can WITHDRAW funds. Turn withdrawals off in Binance → API "
+                               "Management before using it. The bot never needs that permission.")
+        report["warning"] = "withdrawals enabled"
+    return report
 
 
 @router.post("")

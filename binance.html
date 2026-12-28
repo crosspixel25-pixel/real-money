@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Link your Binance account — BOMEKI</title>
+<style>
+  :root { --bg:#0b0f12; --panel:#11171c; --line:#1e2831; --text:#e6edf3; --dim:#8b9aa7;
+           --accent:#22d3a6; --blue:#5b9cf8; --amber:#f2b544; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+          font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 22px 90px; }
+  header.bar { position:sticky; top:0; background:rgba(11,15,18,.92); backdrop-filter:blur(8px);
+                border-bottom:1px solid var(--line); padding:10px 22px; display:flex; gap:12px;
+                align-items:center; font-size:12.5px; color:var(--dim); z-index:5; }
+  header.bar b { color:var(--text); font-weight:600; }
+  header.bar a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:27px; line-height:1.25; margin:18px 0 10px; letter-spacing:-.01em; }
+  h2 { font-size:20px; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:22px 0 8px; color:var(--accent); }
+  h4 { font-size:14px; margin:18px 0 6px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
+  p { margin:10px 0; }
+  a { color:var(--blue); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em;
+          background:#0e1418; border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  pre { background:#0e1418; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; }
+  pre code { border:0; background:none; padding:0; }
+  blockquote { margin:16px 0; padding:11px 14px; border-left:3px solid var(--accent);
+                background:rgba(34,211,166,.06); border-radius:0 8px 8px 0; color:#d6e3ea; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--panel); font-weight:600; }
+  ul, ol { margin:10px 0 10px 22px; padding:0; }
+  li { margin:5px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:26px 0; }
+  .toc { margin:16px 0 22px; padding:12px 14px; background:var(--panel); border:1px solid var(--line);
+          border-radius:10px; font-size:13.5px; }
+</style></head><body>
+<header class="bar"><b>BOMEKI</b><span>·</span><span>Link your Binance account</span>
+  <span style="margin-left:auto"><a href="/">← back to the dashboard</a></span></header>
+<div class="wrap">
+<h1>Link your Binance account — the short, safe version</h1>
+<p>Fifteen minutes once, done properly. After that the app can place orders on your behalf — so the whole point of this guide is to give it <strong>the smallest permission that still works</strong>.</p>
+<blockquote><strong>Do this in order.</strong> Step 1 (create the key correctly) is what keeps your money safe. Steps 2–4 are just typing and testing. If you skip Step 1&#x27;s permission settings, stop and start again.</blockquote>
+<hr />
+<h2>Step 0 — Decide which account you are linking</h2>
+<table><thead><tr><th></th><th>Spot</th><th>Futures (USDT-M)</th></tr></thead><tbody>
+<tr><td>What you own</td><td>Coins in your wallet</td><td>A contract, with leverage</td></tr>
+<tr><td>Can short?</td><td>No — buy first, sell later</td><td>Yes</td></tr>
+<tr><td>Where the stop lives</td><td>Binance OCO order (TP + SL together)</td><td>Exchange-side STOP_MARKET order</td></tr>
+<tr><td>Risk to a beginner</td><td>Low: you cannot lose more than you put in</td><td>Higher: leverage and liquidation exist</td></tr>
+<tr><td>Recommended now</td><td><strong>Yes — start here</strong></td><td>Only after Spot works and you have read Module 5 of the curriculum</td></tr>
+</tbody></table>
+<p>And decide <strong>testnet or live</strong>:</p>
+<ul>
+<li><strong>Testnet</strong> = a copy of Binance with fake money and separate keys. Same interface, same API, no risk.</li>
+</ul>
+<p>Create keys at &lt;https://testnet.binance.vision&gt; (Spot) or &lt;https://testnet.binancefuture.com&gt; (Futures).</p>
+<ul>
+<li><strong>Live</strong> = your real money. Do this only after a testnet run has behaved correctly for a few days.</li>
+</ul>
+<hr />
+<h2>Step 1 — Create the API key (the part that matters)</h2>
+<ol>
+<li>Sign in to Binance → click your <strong>profile icon</strong> → <strong>API Management</strong></li>
+</ol>
+<p>(direct link: &lt;https://www.binance.com/en/my/settings/api-management&gt;).</p>
+<ol>
+<li><strong>Create API</strong> → choose <strong>System generated</strong> → give it a name like <code>bomeki-read-trade</code>.</li>
+<li>Complete the security check (email + authenticator code).</li>
+<li>Binance shows the <strong>API Key</strong> and <strong>Secret Key</strong> once. Copy both now — the secret is never shown</li>
+</ol>
+<p>again. Paste them into a password manager, not into a chat or a note app.</p>
+<ol>
+<li>Click <strong>Edit restrictions</strong> on the new key and set exactly this:</li>
+</ol>
+<table><thead><tr><th>Permission</th><th>Set it to</th><th>Why</th></tr></thead><tbody>
+<tr><td>Enable Reading</td><td><strong>ON</strong></td><td>The app must see balances and orders to size trades and reconcile.</td></tr>
+<tr><td>Enable Spot &amp; Margin Trading</td><td><strong>ON</strong> <em>(Spot)</em></td><td>Required to place and cancel orders.</td></tr>
+<tr><td>Enable Futures</td><td><strong>ON</strong> <em>(Futures)</em></td><td>Required to trade USDT-M futures.</td></tr>
+<tr><td><strong>Enable Withdrawals</strong></td><td><strong>OFF — never turn this on</strong></td><td>No trading bot needs it. With this off, a stolen key cannot move your money out.</td></tr>
+<tr><td>Enable Internal Transfer</td><td><strong>OFF</strong></td><td>Same reason: transfers are not trading.</td></tr>
+<tr><td>Permits Universal Transfer</td><td><strong>OFF</strong></td><td>Same reason.</td></tr>
+<tr><td>IP access restriction</td><td><strong>Restrict to trusted IPs</strong> → your server&#x27;s public IP</td><td>A key that only works from your machine is useless to anyone who leaks it.</td></tr>
+</tbody></table>
+<ol>
+<li>If you are running the app on a normal home computer with a changing IP, use Binance&#x27;s</li>
+</ol>
+<p><strong>unrestricted IP</strong> option <em>only</em> while testing, then restrict it once you know your server&#x27;s IP. A cheap VPS with a fixed IP is the safer long-term home for this bot.</p>
+<p><strong>Never share the secret.</strong> Not with support, not with an AI assistant, not in a screenshot. If you think it leaked: delete the key in API Management and make a new one. Deleting is instant and free.</p>
+<hr />
+<h2>Step 2 — Paste it into the app</h2>
+<ol>
+<li>Open the dashboard (<code>http://localhost:3000</code>) and sign in with your app password.</li>
+<li><strong>Set up</strong> → <strong>Binance</strong> (Spot or Futures) → <strong>Link</strong>.</li>
+<li>Tick <strong>Use Binance testnet</strong> if you are testing.</li>
+<li>Paste the <strong>API key</strong> and <strong>API secret</strong> — no spaces, no quotes. They are encrypted on your server</li>
+</ol>
+<p>before being stored and are never sent back to the browser.</p>
+<ol>
+<li>Press <strong>Test these keys now</strong>. This performs a real signed request to Binance: ping, exchange info,</li>
+</ol>
+<p>account read, and a check of whether the key can trade and whether it can withdraw.</p>
+<ol>
+<li>If the test passes, press <strong>Save and use this account</strong>. If it fails, the message tells you exactly</li>
+</ol>
+<p>what to fix — see the table in Step 4.</p>
+<p><strong>What you will see when it works</strong> (Spot, testnet):</p>
+<pre><code>ok: true   venue: binance_spot   testnet: true
+balance: 10,000.00 USDT   can_trade: true   withdrawal_permission: false
+checks: ping ✓   exchange info ✓   account read ✓</code></pre>
+<p><code>withdrawal_permission: false</code> is the line you want. If it says <code>true</code>, go back to Step 1 and turn withdrawals off before you trade anything.</p>
+<hr />
+<h2>Step 3 — First run, with the smallest possible exposure</h2>
+<ol>
+<li>Stay in <strong>practice mode</strong> and let the bot watch real Binance prices for a day. No orders go out;</li>
+</ol>
+<p>you are checking that its signals and prices look sane.</p>
+<ol>
+<li>When you switch to live, set risk per trade to <strong>0.25%</strong> and the daily loss cap to <strong>1%</strong>. On a</li>
+</ol>
+<p>$100 account that is $0.25 and $1.00 — deliberately boring.</p>
+<ol>
+<li>Place <strong>one</strong> trade and watch it end. Read the &quot;Why it traded&quot; log afterwards: did the entry,</li>
+</ol>
+<p>stop and target match what the card promised?</p>
+<ol>
+<li>Only then raise the limit. Never raise risk to make a small balance &quot;worth trading&quot; — that is how</li>
+</ol>
+<p>small accounts die. If the account is too small for the minimum order size, the app will tell you and refuse rather than oversize the trade.</p>
+<hr />
+<h2>Step 4 — When the test fails, read this table</h2>
+<table><thead><tr><th>What the app says</th><th>What is actually wrong</th><th>The fix</th></tr></thead><tbody>
+<tr><td><code>HTTP 451</code> / &quot;IP or region restricted&quot;</td><td>Binance refuses this network entirely (some countries, and most cloud sandboxes)</td><td>Run the app on your own computer or a VPS in a supported region. No key setting can fix a 451.</td></tr>
+<tr><td><code>-2015</code> invalid key / IP / permissions</td><td>Key wrong, IP not whitelisted, or trading permission not enabled</td><td>Re-copy the key; add your server IP to the whitelist; enable Spot &amp; Margin Trading (or Futures).</td></tr>
+<tr><td><code>-1022</code> signature error</td><td>The secret is wrong, or has a stray space/quote</td><td>Paste the secret again exactly. Generate a new key if you no longer have the secret.</td></tr>
+<tr><td><code>-1021</code> timestamp outside recvWindow</td><td>The server&#x27;s clock is out of sync</td><td>Enable NTP time sync on the host, then test again.</td></tr>
+<tr><td><code>-2014</code> key format not recognised</td><td>You are mixing testnet and live keys</td><td>Testnet keys only work with the testnet toggle on, and vice versa.</td></tr>
+<tr><td>Test passes but no trades happen</td><td>Normal. The filters reject most setups</td><td>Open the Activity log — it names the blocker (spread, daily cap, position slots, momentum conflict).</td></tr>
+<tr><td>Orders rejected for size</td><td>Below the venue minimum (~$5 notional on Spot)</td><td>Add funds, or accept lower risk; the bot will not oversize to clear a minimum.</td></tr>
+</tbody></table>
+<p>Every failure is written to the <strong>Activity log</strong> and to the audit trail, with the exchange&#x27;s own error code, so you never have to guess what happened.</p>
+<hr />
+<h2>Step 5 — How to unlink, and how to stop everything</h2>
+<ul>
+<li><strong>Pause the bot:</strong> header → <em>Pause the bot</em> — no new trades, open positions keep their stops.</li>
+<li><strong>Close everything:</strong> header → <em>⋯ more</em> → <em>Close all trades</em>.</li>
+<li><strong>Stop everything now:</strong> header → red <em>Stop everything</em> (emergency stop). Nothing new opens until</li>
+</ul>
+<p>you switch it off.</p>
+<ul>
+<li><strong>Unlink the account:</strong> Set up → your account → <strong>Remove</strong>. Then delete the key in Binance&#x27;s API</li>
+</ul>
+<p>Management page as well — the app storing fewer keys than you think is a good thing.</p>
+<hr />
+<h2>The safety rules that matter more than any setting</h2>
+<ol>
+<li><strong>Withdrawals stay off. Always.</strong> The only irreversible loss in crypto is a transfer out.</li>
+<li><strong>Restrict the key to your IP</strong> once you know it.</li>
+<li><strong>Testnet first</strong>, then a tiny live balance.</li>
+<li><strong>One account, one key, one bot.</strong> Do not share a key between tools; you will never untangle what</li>
+</ol>
+<p>placed an order.</p>
+<ol>
+<li><strong>Keep the stop with the order.</strong> Every trade this app opens carries its stop to the exchange, so</li>
+</ol>
+<p>the protection exists even if your computer sleeps.</p>
+<ol>
+<li><strong>Never let anything — including an AI — talk you into turning off a limit &quot;just for one trade&quot;.</strong></li>
+</ol>
+<hr />
+<h2>Reference</h2>
+<ul>
+<li>Binance API management: &lt;https://www.binance.com/en/my/settings/api-management&gt;</li>
+<li>Spot testnet keys: &lt;https://testnet.binance.vision&gt;</li>
+<li>Futures testnet: &lt;https://testnet.binancefuture.com&gt;</li>
+<li>Binance API error codes: &lt;https://www.binance.com/en/support/faq/detail/ff8439f4d6d64a2fb1e0b0e3ff0c1b1b&gt;</li>
+<li>Known limits of this integration: <code>documentation/LIMITATIONS.md</code> and <code>documentation/BROKER_SETUP.md</code></li>
+</ul>
+<p><em>No key, no configuration and no guide can remove the risk of losing money. The purpose of all of the above is that when a loss happens it is small, expected, and written down.</em></p>
+<p style="margin-top:34px;font-size:12px;color:var(--dim)">Generated from
+<code>documentation/BINANCE_LINK_GUIDE.md</code> by <code>scripts_build_learn.py</code>.
+Educational material only — not investment advice.</p>
+</div></body></html>

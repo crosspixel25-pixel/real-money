@@ -14,8 +14,19 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent
-SRC = ROOT / "documentation" / "MARKETS_CURRICULUM.md"
-OUTS = [ROOT / "frontend" / "public" / "learn.html", ROOT / "learn.html"]
+# every long-form doc that should be readable inside the app
+PAGES = [
+    {
+        "src": ROOT / "documentation" / "MARKETS_CURRICULUM.md",
+        "title": "Learn the markets",
+        "outs": [ROOT / "frontend" / "public" / "learn.html", ROOT / "learn.html"],
+    },
+    {
+        "src": ROOT / "documentation" / "BINANCE_LINK_GUIDE.md",
+        "title": "Link your Binance account",
+        "outs": [ROOT / "frontend" / "public" / "binance.html", ROOT / "binance.html"],
+    },
+]
 
 
 def inline(text: str) -> str:
@@ -139,7 +150,7 @@ def render(md: str) -> str:
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Learn the markets — BOMEKI</title>
+<title>{title} — BOMEKI</title>
 <style>
   :root {{ --bg:#0b0f12; --panel:#11171c; --line:#1e2831; --text:#e6edf3; --dim:#8b9aa7;
            --accent:#22d3a6; --blue:#5b9cf8; --amber:#f2b544; }}
@@ -173,25 +184,27 @@ PAGE = """<!doctype html>
   .toc {{ margin:16px 0 22px; padding:12px 14px; background:var(--panel); border:1px solid var(--line);
           border-radius:10px; font-size:13.5px; }}
 </style></head><body>
-<header class="bar"><b>BOMEKI</b><span>·</span><span>Learn the markets</span>
+<header class="bar"><b>BOMEKI</b><span>·</span><span>{title}</span>
   <span style="margin-left:auto"><a href="/">← back to the dashboard</a></span></header>
 <div class="wrap">
 {body}
 <p style="margin-top:34px;font-size:12px;color:var(--dim)">Generated from
-<code>documentation/MARKETS_CURRICULUM.md</code> by <code>scripts_build_learn.py</code>.
+<code>{source}</code> by <code>scripts_build_learn.py</code>.
 Educational material only — not investment advice.</p>
 </div></body></html>
 """
 
 
 def main() -> None:
-    md = SRC.read_text(encoding="utf-8")
-    body = render(md)
-    page = PAGE.format(body=body)
-    for out in OUTS:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page, encoding="utf-8")
-        print(f"wrote {out.relative_to(ROOT)} ({len(page) / 1024:.0f} KB)")
+    for spec in PAGES:
+        md = spec["src"].read_text(encoding="utf-8")
+        body = render(md)
+        page = PAGE.format(body=body, title=spec["title"],
+                           source=f"documentation/{spec['src'].name}")
+        for out in spec["outs"]:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(page, encoding="utf-8")
+            print(f"wrote {out.relative_to(ROOT)} ({len(page) / 1024:.0f} KB)")
 
 
 if __name__ == "__main__":

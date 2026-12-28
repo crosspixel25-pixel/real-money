@@ -1,6 +1,6 @@
 # BOMEKI AI TRADING BOT — Build report
 
-**Delivered:** complete source, running API + dashboard, 127 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
+**Delivered:** complete source, running API + dashboard, 134 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
 Docker configuration, Windows VPS instructions, documentation.
 
 Live now in this workspace: dashboard on `:3000` (Next.js), API on `:8000` (FastAPI, paper mode,
@@ -186,10 +186,26 @@ Bug found and fixed on the way: `GET /api/auth/me` raised `AttributeError` for a
 had a risk config (`columns.keys()` returns strings, not objects), so the endpoint 500'd for every
 real account. Now covered by a test.
 
+## Linking Binance without footguns
+
+* `POST /api/accounts/check-keys` verifies key + secret **before** saving: real signed request
+  (ping → exchange info → account read), returns balance, `can_trade`, `withdrawal_permission` and the
+  exchange's own error text when it fails. Verified live in the browser: HTTP 200, honest
+  `[451] Service unavailable from a restricted location` shown with the fix ("run on a VPS in a
+  supported jurisdiction") and a link to the guide.
+* Every Binance error code is mapped to an instruction (`_diagnose_hint`): 451 geo-block, -2015
+  key/IP/permission, -1022 wrong secret, -1021 clock skew, -2014 wrong environment, filters.
+* A key with withdrawals enabled is flagged in red on the check result, and the keys themselves are
+  encrypted (Fernet) and never returned to the browser; leaving them blank is allowed and produces a
+  clearly-labelled "public prices, practice money" account.
+* `documentation/BINANCE_LINK_GUIDE.md` → `binance.html`, linked from the setup flow, covering the
+  permission table (withdrawals off, IP allowlist), testnet vs live, the first $0.25-risk live trade,
+  a troubleshooting table keyed to the error strings above, and how to unlink/stop.
+
 ## Numbers
 
-* 127 tests, all green (`pytest tests`), ~23 s (15 core allocator, 13 strategy/preview, 11 trade flow,
-  6 personal-mode + research brief).
+* 134 tests, all green (`pytest tests`), ~27 s (15 core allocator, 13 strategy/preview, 11 trade flow,
+  6 personal-mode + research brief, 7 Binance linking).
 * Frontend on React 19.3.1 / Next.js 16.5.3; `npm run build` succeeds (static prerender, Turbopack).
 * 48 REST paths + 1 WebSocket endpoint (`api/openapi.json`).
 * 14 PostgreSQL tables.

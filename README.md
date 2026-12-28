@@ -176,6 +176,28 @@ bomeki-trading-bot/
   prevention all live in one place: `trading_engine/risk_management/risk_manager.py`.
 * On restart the engine reconciles with the broker's real positions before resuming.
 
+## 6b. Linking Binance in five minutes
+
+Set up → **Guided setup** → *Binance — buy and sell what you own* → paste **API key** and **API secret** →
+**Test these keys now** → *Save and use this account*.
+
+The test button is the important part: it makes a **real signed request to Binance** (ping, exchange
+info, account read) *before* anything is stored, so a typo or a wrong permission is caught while it is
+still harmless. It also reports two things people skip:
+
+* `can withdraw: no (correct)` — if the key can withdraw, the app says so in red and tells you to turn
+  it off. No trading bot needs that permission, ever.
+* The exchange's own error, verbatim, plus what to do about it — geo-block, bad key, wrong secret,
+  clock skew, wrong environment (testnet vs live) are each mapped to an instruction.
+
+Both dashboards link a step-by-step guide at **`/binance.html`**
+(source: `documentation/BINANCE_LINK_GUIDE.md`, rebuilt with `python3 scripts_build_learn.py`):
+creating the key with the right permission table, testnet vs live, the first tiny live trade, a
+troubleshooting table keyed to Binance's error codes, and how to unlink and stop everything.
+
+Nothing about linking requires an email, a phone number, or a third-party service: the keys are
+encrypted on your own server with Fernet and are never returned to the browser.
+
 ## 7a. Signing in — this is a personal installation
 
 This copy is built for **one person: you**. There is no email, no registration, no user list —
