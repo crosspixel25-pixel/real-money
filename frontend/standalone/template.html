@@ -246,6 +246,8 @@
         <button class="btn" id="connectbtn" onclick="openConnect()" title="point this page at your running app">connect</button>
         <button class="btn" id="themebtn" title="day / night mode">day</button>
         <button class="btn" id="viewbtn">pro view</button>
+        <a class="btn" href="/learn.html" target="_blank" rel="noopener"
+           title="learn the markets — a full curriculum in plain language" style="text-decoration:none">learn</a>
         <button class="btn" onclick="openGloss()">? what does this mean</button>
       </div>
     </div>
@@ -1210,8 +1212,12 @@ function openConnect(reason) {
     <label class="field" style="margin-top:10px"><span>API address</span>
       <small>Leave blank when the API serves this page</small>
       <input id="connbase" value="${esc(apiBase())}" placeholder="http://localhost:8000" /></label>
-    <label class="field"><span>Email</span><input id="connemail" value="demo@bomeki.ai" /></label>
-    <label class="field"><span>Password</span><input id="connpass" type="password" value="demo-password-123" /></label>
+    <label class="field"><span>Password</span>
+      <small id="connhint">Personal installation: your single password. Nothing else.</small>
+      <input id="connpass" type="password" placeholder="your password" /></label>
+    <label class="field" id="connemailrow" style="display:none"><span>Email</span>
+      <small>only needed if this server is not in personal mode</small>
+      <input id="connemail" value="demo@bomeki.ai" /></label>
     <div id="connerr" class="amb" style="margin-top:6px"></div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <button class="btn-big btn-primary" id="conngo">Connect</button>
@@ -1220,6 +1226,17 @@ function openConnect(reason) {
   document.body.appendChild(m);
   document.getElementById("connno").onclick = () => m.remove();
   document.getElementById("conngo").onclick = doConnect;
+  // if this server is not personal, reveal the email field before the user hits Connect
+  apiFetch("/api/auth/mode", { method: "GET" }).then((m) => {
+    if (m && m.personal === false) {
+      const row = document.getElementById("connemailrow");
+      if (row) row.style.display = "block";
+      const hint = document.getElementById("connhint");
+      if (hint) hint.textContent = "This server uses email + password.";
+      const em = document.getElementById("connemail");
+      if (em && !em.value) em.value = "demo@bomeki.ai";
+    }
+  }).catch(() => {});
   setTimeout(() => { const i = document.getElementById("connpass"); if (i) i.focus(); }, 60);
 }
 
@@ -1231,7 +1248,15 @@ async function doConnect() {
   errBox.textContent = "connecting…";
   try { localStorage.setItem(LS_API, base); } catch (_) {}
   try {
-    const auth = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password: pass }) });
+    // Ask the server what it wants: a personal copy needs one password, nothing else.
+    let personal = true;
+    try {
+      const m = await apiFetch("/api/auth/mode", { method: "GET" });
+      personal = m && m.personal !== false;
+    } catch (_) { personal = true; }
+    const path = personal ? "/api/auth/passcode" : "/api/auth/login";
+    const body = personal ? { password: pass } : { email, password: pass };
+    const auth = await apiFetch(path, { method: "POST", body: JSON.stringify(body) });
     setToken(auth.access_token);
     const box = document.getElementById("conn");
     if (box) box.remove();
@@ -1456,6 +1481,25 @@ async function poll(loud) {
 }
 
 /* ---------- find a trade: search → show → confirm ---------- */
+
+/* the desk check: what the live data says for and against this trade */
+function researchHtml(r) {
+  if (!r || !r.checks) return "";
+  const mark = { supports: "✓", warns: "!", against: "✕", "not checked": "–" };
+  const colour = { supports: "var(--green)", warns: "var(--amber)", against: "var(--red)", "not checked": "var(--dim)" };
+  const rows = r.checks.map((c) => `<li style="margin:3px 0;line-height:1.5">
+      <span style="color:${colour[c.verdict] || "var(--dim)"};font-weight:700">${mark[c.verdict] || "–"}</span>
+      <b>${esc(c.name)}:</b> ${esc(c.reading)}</li>`).join("");
+  return `<div class="panel" style="margin-top:10px;padding:10px 12px">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em">
+      <span>Research brief — what the live data says</span>
+      <span>${r.score}% supporting · ${r.supports} for · ${r.warns} warn · ${r.against} against · ${r.unknown} not checked</span></div>
+    <div style="font-size:12.5px;font-weight:600;margin-top:4px">${esc(r.verdict)}</div>
+    <ul style="margin:6px 0 0 16px;font-size:12px">${rows}</ul>
+    <div class="note" style="margin-top:6px">As of ${esc(String(r.as_of || "").replace("T", " ").slice(0, 19))} UTC${r.venue ? ` · ${esc(r.venue)} data` : ""}.
+      This describes the setup; it does not predict the outcome.</div></div>`;
+}
+
 function showProposal(res) {
   const old = document.getElementById("prop"); if (old) old.remove();
   const m = el("div"); m.id = "prop";
@@ -1516,6 +1560,7 @@ function showProposal(res) {
       ${stat("Open risk", (p.checks && p.checks.portfolio_heat) ? String(p.checks.portfolio_heat) : "—", "portfolio heat")}
     </div>
     ${reasons ? `<div style="margin-top:10px;font-size:12px"><b>Why this one</b><ul style="margin:6px 0 0 16px;line-height:1.6">${reasons}</ul></div>` : ""}
+    ${researchHtml(p.research)}
     ${p.bot_holds_new_entries ? `<div class="note" style="margin-top:8px">While this offer is open the bot will not open
       new trades on its own, so you are not racing your own bot for the last free slot.</div>` : ""}
     <div class="notice warn" style="margin-top:10px">Honest context: this setup family measured

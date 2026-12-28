@@ -19,6 +19,11 @@ class Settings:
     cors_origins: list = field(default_factory=lambda: os.getenv("CORS_ORIGINS", "*").split(","))
     rate_limit_per_minute: int = int(os.getenv("RATE_LIMIT_PER_MINUTE", "240"))
 
+    # personal (single-user) mode: one password, no email, no registration
+    personal_mode: bool = _b("PERSONAL_MODE", True)
+    app_passcode: str = os.getenv("APP_PASSCODE", "lionstreet")
+    personal_email: str = os.getenv("PERSONAL_EMAIL", "owner@bomeki.local")
+
     # trading runtime
     trading_mode: str = os.getenv("TRADING_MODE", "paper")          # backtest | paper | live
     data_source: str = os.getenv("DATA_SOURCE", "auto")             # auto | mt5 | synthetic

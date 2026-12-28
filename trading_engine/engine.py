@@ -328,6 +328,15 @@ class TradingEngine:
             entry_now = float(tick.get("ask") if sig.side is Side.BUY else tick.get("bid")
                               or tick.get("last") or sig.entry or 0.0)
             risk_money = float(sig.risk_amount)
+            # the desk check: what argues for and against this trade, from live data only
+            try:
+                from .research_brief import build_brief
+                research = build_brief(sig, best["snap"], info, open_positions,
+                                       venue=getattr(self.broker, "name", "paper"),
+                                       live=bool(getattr(self.broker, "is_live", False)))
+            except Exception as e:  # the brief must never block a trade
+                log.warning("research brief failed: %s", e)
+                research = None
             proposal = {
                 "id": pid,
                 "created_at": datetime.now(timezone.utc).isoformat(),
@@ -355,6 +364,7 @@ class TradingEngine:
                 "venue": getattr(self.broker, "name", "paper"),
                 "long_only_venue": not getattr(self.broker, "supports_short", True),
                 "session": best["snap"].get("session", ""),
+                "research": research,
             }
             with self._proposal_lock:
                 now = datetime.now(timezone.utc).timestamp()

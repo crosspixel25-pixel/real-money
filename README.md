@@ -176,6 +176,21 @@ bomeki-trading-bot/
   prevention all live in one place: `trading_engine/risk_management/risk_manager.py`.
 * On restart the engine reconciles with the broker's real positions before resuming.
 
+## 7a. Signing in — this is a personal installation
+
+This copy is built for **one person: you**. There is no email, no registration, no user list —
+just a password:
+
+```bash
+PERSONAL_MODE=1 APP_PASSCODE="choose-something-long" uvicorn backend.app.main:app --port 8000
+```
+
+`GET /api/auth/mode` tells the login screen what to ask for; `POST /api/auth/passcode` exchanges the
+password for the same token an email login would produce, against the same admin account — so your
+positions, risk settings and history are unchanged by the switch. Set `PERSONAL_MODE=0` to go back to
+email + password (multi-user). The password is compared with a constant-time check and every failed
+attempt is written to the audit log.
+
 ## 7b. One button: search → analyse → confirm
 
 Press **Find me a trade** on the Home screen. In one request the engine scans every enabled
@@ -203,6 +218,18 @@ POST /api/trade/confirm {"id": …}   # place it, re-validated
 POST /api/trade/cancel  {"id": …}   # discard it
 GET  /api/trade/pending             # what is waiting for you
 ```
+
+## 7c. Learn the markets
+
+`documentation/MARKETS_CURRICULUM.md` is a nine-module curriculum written for a beginner but pitched
+at what a broker-dealer teaches its own staff: market structure and who is on the other side of your
+order, order types and how a fill really happens, what moves FX/equities/commodities/crypto, reading
+price without fooling yourself, risk as the product, execution quality and the five ways a backtest
+lies, how the industry is organised (broker-dealer vs RIA vs FCM, best execution, leverage caps), a
+daily routine, and where to read next. Every module ends with what to click in this dashboard.
+
+It is served inside the app: **`/learn.html`** (link "learn" in the header). Rebuild it after editing
+the markdown with `python3 scripts_build_learn.py`.
 
 ## 8. New to this? Start here
 

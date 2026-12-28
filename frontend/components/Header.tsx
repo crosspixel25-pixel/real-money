@@ -58,6 +58,10 @@ export default function Header({
           >
             {simple ? "pro view" : "simple view"}
           </button>
+          <a href="/learn.html" target="_blank" rel="noopener"
+             className="btn btn-ghost" title="Learn the markets — a full curriculum, plain language">
+            learn
+          </a>
           <GlossaryButton />
 
           {simple ? (

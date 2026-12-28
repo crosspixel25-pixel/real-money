@@ -160,6 +160,42 @@ export default function FindTrade({ simple = true, onDone }: { simple?: boolean;
             </div>
           )}
 
+          {p.research && (
+            <div className="mt-2.5 rounded border border-terminal-line/70 p-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10.5px] uppercase tracking-[0.14em] text-terminal-dim">
+                  Research brief — what the live data says
+                </div>
+                <div className="text-[10.5px] text-terminal-dim">
+                  {p.research.score}% supporting · {p.research.supports} for · {p.research.warns} warn ·{" "}
+                  {p.research.against} against · {p.research.unknown} not checked
+                </div>
+              </div>
+              <div className="mt-1 text-[12px] font-semibold">{p.research.verdict}</div>
+              <ul className="mt-1 space-y-0.5">
+                {p.research.checks.map((c: any, i: number) => (
+                  <li key={i} className="text-[11.5px] flex gap-1.5 leading-snug"
+                      title={c.why || ""}>
+                    <span className={
+                      c.verdict === "supports" ? "text-terminal-accent"
+                      : c.verdict === "against" ? "text-terminal-red"
+                      : c.verdict === "warns" ? "text-terminal-amber" : "text-terminal-dim"
+                    }>
+                      {c.verdict === "supports" ? "✓" : c.verdict === "against" ? "✕"
+                       : c.verdict === "warns" ? "!" : "–"}
+                    </span>
+                    <span><b className="font-semibold">{c.name}:</b> {c.reading}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-1 text-[10.5px] text-terminal-dim leading-relaxed">
+                As of {String(p.research.as_of).replace("T", " ").slice(0, 19)} UTC
+                {p.research.venue ? ` · ${p.research.venue} data` : ""}. This describes the setup; it does
+                not predict the outcome.
+              </div>
+            </div>
+          )}
+
           <div className="mt-2 text-[11px] text-terminal-amber border-t border-terminal-line/60 pt-2 leading-relaxed">
             Honest context: this setup family measured <b>−0.18R per trade</b> after costs on 1,322 real
             trades. The stop-loss and this confirmation exist so one bad trade stays one bad trade.

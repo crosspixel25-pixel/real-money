@@ -1,6 +1,6 @@
 # BOMEKI AI TRADING BOT — Build report
 
-**Delivered:** complete source, running API + dashboard, 121 passing tests, a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
+**Delivered:** complete source, running API + dashboard, 127 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
 Docker configuration, Windows VPS instructions, documentation.
 
 Live now in this workspace: dashboard on `:3000` (Next.js), API on `:8000` (FastAPI, paper mode,
@@ -162,9 +162,34 @@ Design rules enforced in code and covered by tests:
   explains it — risk is never raised to fit a venue minimum. A practice-only "top up" button exists
   for exactly that case, and it restarts today's P&L baseline so the top-up is not reported as profit.
 
+## Personal mode, research brief and the curriculum
+
+Three additions after the "trade once" feature, all verified in a browser:
+
+* **One password, no email.** `PERSONAL_MODE=1 APP_PASSCODE=…`, `GET /api/auth/mode`,
+  `POST /api/auth/passcode`. The login screen drops the email field and the sign-up tab entirely; a
+  wrong password is refused with 401 and audited; the token is the same one the email login issues,
+  against the same admin account. Verified: wrong password → *"That password is not right."*, right
+  password → dashboard, token stored.
+* **A research brief on every proposal** (`trading_engine/research_brief.py`): nine graded checks —
+  cost vs ATR, volatility vs its own average, trend agreement across two timeframes, MACD/RSI
+  agreement, room to the nearest extreme, session liquidity, existing exposure — plus two honest
+  *"not checked"* rows for scheduled news and headlines. It votes (71% supporting, 5 for, 2 warn in
+  the verified run) and it can never overrule the risk engine. Missing data is reported as unknown,
+  never guessed.
+* **A nine-module markets curriculum** (`documentation/MARKETS_CURRICULUM.md`) rendered to
+  `learn.html` by `scripts_build_learn.py` and linked from both dashboards, aimed at broker-dealer
+  staff level: structure, order mechanics, asset-class drivers, macro, price reading, risk, execution
+  and backtest failure modes, industry organisation, daily routine, reading list, glossary.
+
+Bug found and fixed on the way: `GET /api/auth/me` raised `AttributeError` for any user that actually
+had a risk config (`columns.keys()` returns strings, not objects), so the endpoint 500'd for every
+real account. Now covered by a test.
+
 ## Numbers
 
-* 121 tests, all green (`pytest tests`), ~19 s (15 core allocator, 13 strategy/preview, 11 trade flow).
+* 127 tests, all green (`pytest tests`), ~23 s (15 core allocator, 13 strategy/preview, 11 trade flow,
+  6 personal-mode + research brief).
 * Frontend on React 19.3.1 / Next.js 16.5.3; `npm run build` succeeds (static prerender, Turbopack).
 * 48 REST paths + 1 WebSocket endpoint (`api/openapi.json`).
 * 14 PostgreSQL tables.

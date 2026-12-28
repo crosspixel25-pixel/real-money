@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Learn the markets — BOMEKI</title>
+<style>
+  :root { --bg:#0b0f12; --panel:#11171c; --line:#1e2831; --text:#e6edf3; --dim:#8b9aa7;
+           --accent:#22d3a6; --blue:#5b9cf8; --amber:#f2b544; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+          font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 22px 90px; }
+  header.bar { position:sticky; top:0; background:rgba(11,15,18,.92); backdrop-filter:blur(8px);
+                border-bottom:1px solid var(--line); padding:10px 22px; display:flex; gap:12px;
+                align-items:center; font-size:12.5px; color:var(--dim); z-index:5; }
+  header.bar b { color:var(--text); font-weight:600; }
+  header.bar a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:27px; line-height:1.25; margin:18px 0 10px; letter-spacing:-.01em; }
+  h2 { font-size:20px; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:22px 0 8px; color:var(--accent); }
+  h4 { font-size:14px; margin:18px 0 6px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
+  p { margin:10px 0; }
+  a { color:var(--blue); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em;
+          background:#0e1418; border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  pre { background:#0e1418; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; }
+  pre code { border:0; background:none; padding:0; }
+  blockquote { margin:16px 0; padding:11px 14px; border-left:3px solid var(--accent);
+                background:rgba(34,211,166,.06); border-radius:0 8px 8px 0; color:#d6e3ea; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--panel); font-weight:600; }
+  ul, ol { margin:10px 0 10px 22px; padding:0; }
+  li { margin:5px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:26px 0; }
+  .toc { margin:16px 0 22px; padding:12px 14px; background:var(--panel); border:1px solid var(--line);
+          border-radius:10px; font-size:13.5px; }
+</style></head><body>
+<header class="bar"><b>BOMEKI</b><span>·</span><span>Learn the markets</span>
+  <span style="margin-left:auto"><a href="/">← back to the dashboard</a></span></header>
+<div class="wrap">
+<h1>Learn the markets like a desk, not like a gambler</h1>
+<p>A working curriculum for the person who owns this bot. Written the way a broker-dealer trains its own people: <strong>market structure first, risk second, signals last.</strong> Someone at a firm like Lion Street — an independent-advisor network wrapped around a broker-dealer — is not paid to predict; they are paid to execute client intentions correctly, disclose what they cannot know, and keep the firm out of ruin. That is the standard this document holds you to.</p>
+<p>Read one module per sitting. Each ends with <strong>what to click in BOMEKI</strong>, so the idea lands on the screen in front of you instead of floating in theory.</p>
+<hr />
+<h2>Module 1 — What a market actually is</h2>
+<p>A price is not a fact about value. It is the last trade two people agreed to, and it is only valid for the size and moment it traded. Everything else — your chart, your indicator, your &quot;support level&quot; — is a summary of past agreements.</p>
+<p><strong>The order book.</strong> At any instant there are resting bids (people willing to buy lower) and asks (people willing to sell higher). The gap between the best of each is the <strong>spread</strong>, and it exists because someone is taking risk to stand there. Market makers earn the spread by being paid to hold inventory they would rather not hold. When you cross the spread, you are paying them for immediacy. That is the first honest cost in trading, and it never goes away.</p>
+<p><strong>Who is on the other side.</strong> Four groups, roughly: hedgers (commercials moving real exposure), market makers (earning spread and rebates), informed traders (with an edge you may not have), and everyone else (liquidity, often wrong at the extremes). Your edge exists only if you know which group you are and why they would take your trade.</p>
+<p><strong>Liquidity is state-dependent.</strong> It withdraws exactly when you need it. A market that quotes 1 pip at 10:00 will quote 15 at 14:30 on a rate decision. This is why every stop-loss is an <em>instruction</em>, never a guarantee — the fill is whatever the book gives you.</p>
+<p><strong>Agency vs principal.</strong> An agency broker routes your order and earns commission; a principal dealer takes the other side and earns the spread. Both are legitimate, both are conflicts of interest that must be disclosed. When you read &quot;zero commission&quot;, the cost moved into the spread or the swap rate. It always moves somewhere.</p>
+<blockquote><strong>What to click in BOMEKI:</strong> Markets → open one symbol. The spread, the ATR and the session are the three numbers that decide whether the cost of acting is acceptable. The research brief on every proposal starts with exactly this check.</blockquote>
+<hr />
+<h2>Module 2 — Market structure and how an order becomes a fill</h2>
+<p><strong>Order types you must actually understand</strong></p>
+<table><thead><tr><th>Order</th><th>What it does</th><th>When it hurts you</th></tr></thead><tbody>
+<tr><td>Market</td><td>Fills now at whatever the book gives</td><td>Thin hours, news: slippage is unbounded</td></tr>
+<tr><td>Limit</td><td>Fills at your price or better, or not at all</td><td>You may not get filled on the move you predicted</td></tr>
+<tr><td>Stop</td><td>Becomes a market order when a level trades</td><td>Gaps jump your level; fills are worse than the stop</td></tr>
+<tr><td>Stop-limit</td><td>Becomes a <em>limit</em> at the stop price</td><td>In a fast market it simply does not fill — no stop at all</td></tr>
+<tr><td>Take-profit</td><td>Rests as a limit on the other side</td><td>Rests where everyone else&#x27;s does; often missed by a tick</td></tr>
+</tbody></table>
+<p><strong>Time in force.</strong> DAY, GTC, IOC, FOK. IOC/FOK matter on illiquid instruments: they stop an order from resting invisibly for hours.</p>
+<p><strong>Venues differ.</strong> Spot FX is decentralised (an interbank tier plus ECNs); equities are fragmented across exchanges and dark pools; crypto is per-exchange, so the same coin has different prices on different books; CFDs are a contract with your broker, not ownership of anything.</p>
+<p><strong>Why instrument choice changes the risk.</strong> A CFD on an index can be closed 23 hours a day but pays overnight financing; a futures contract is exchange-cleared with defined margin and roll dates; spot crypto has no financing but carries custody risk (exchange failure is a real, total-loss risk that no chart shows). Same &quot;Gold up&quot;, three different products, three different failure modes.</p>
+<blockquote><strong>What to click in BOMEKI:</strong> Accounts → the venue hub. Every venue states whether it is practice or live, long-only or both, and what the broker actually exposes. Nothing can reach a live venue until you type the authorization phrase — that friction is deliberate.</blockquote>
+<hr />
+<h2>Module 3 — What actually moves each asset class</h2>
+<p><strong>Foreign exchange.</strong> Currencies are relative prices of two monetary policies. The dominant drivers are interest-rate differentials (and their <em>expected</em> path), inflation surprises, central-bank speech, and the global risk cycle (USD strengthens in stress). Carry — being paid to hold the higher yielding currency — is a real return until it unwinds violently. Retail FX is mostly CFD: leverage up to 30:1 in Europe, far more offshore, and the broker is your counterparty.</p>
+<p><strong>Equities and indices.</strong> A share is a claim on future cash flows discounted at a rate. Two levers matter: earnings expectations and the discount rate. Indices are weighted baskets, so a handful of mega-caps can drag the whole thing while the average stock falls — that divergence is information.</p>
+<p><strong>Commodities.</strong> Gold is a real-yield and currency-credibility hedge; oil is inventories, OPEC+ policy and geopolitics. Storage and transport costs make the futures curve (contango/backwardation) part of the trade, not a footnote.</p>
+<p><strong>Crypto.</strong> Supply schedules are written in code, but demand runs on liquidity cycles and leverage. Perpetual funding rates are the honest sentiment gauge: positive funding means longs are paying to stay long. Exchange counterparty risk has already produced total losses in this industry once.</p>
+<p><strong>The macro frame that ties it together.</strong> Growth, inflation, liquidity, and the policy response. Watch: policy rates and the 2-year yield, the yield curve&#x27;s shape, headline vs core inflation, labour data, and the dollar index. Then remember the humility clause — <strong>markets price expectations, not facts.</strong> A &quot;good&quot; number with a worse-than-feared revision can be bearish.</p>
+<blockquote><strong>What to click in BOMEKI:</strong> the Strategy tab&#x27;s evidence panel shows where this system found an edge and where it did not — including the asset classes and timeframes that failed.</blockquote>
+<hr />
+<h2>Module 4 — Reading price without fooling yourself</h2>
+<p><strong>Trend, range, regime.</strong> Trend-following works when trends persist; mean-reversion works when they do not. Neither is &quot;true&quot; — they are conditional. A system that does not know which regime it is in is a coin-flip with extra steps.</p>
+<p><strong>Support and resistance are real for a mechanical reason.</strong> Stop clusters, option strikes, and round numbers create resting orders. Price reacts because orders are there, not because a line was drawn. This is why &quot;the level&quot; is an area and why a sweep through it is so common.</p>
+<p><strong>Volatility is not direction.</strong> ATR tells you how far price travels, not where. It sets your stop distance, your position size, and whether a target is reachable inside your holding time.</p>
+<p><strong>Timeframes.</strong> A 1-minute chart is mostly noise plus microstructure; a daily chart is mostly narrative. Confluence across two timeframes is the cheapest real filter available.</p>
+<p><strong>What indicators actually are.</strong> Moving averages are lagged sums; RSI is a normalised recent-move ratio bounded 0–100; MACD is a difference of two averages; Bollinger bands are a volatility envelope. None of them know anything you did not put in. They are compression of price, useful for consistency, not oracles.</p>
+<blockquote><strong>What to click in BOMEKI:</strong> any proposal&#x27;s <strong>&quot;Why this one&quot;</strong> list. Those are the raw conditions that had to be true at once; if you cannot explain them to another person, do not press the button.</blockquote>
+<hr />
+<h2>Module 5 — Risk is the product, not the accessory</h2>
+<p>The single most important consequence of the research in this repo: <strong>entry quality barely survived costs; risk sizing is what survived everything.</strong> That is not a disappointment, it is the industry&#x27;s actual finding.</p>
+<p><strong>R multiples.</strong> Define 1R as what you lose if the stop is hit. Everything becomes comparable: a 2R win is a win of two risk units, whatever the instrument. Your account grows by the <em>sum of R</em>, not by being right.</p>
+<p><strong>Expectancy.</strong> <code>expectancy = (win% × avg win) − (loss% × avg loss)</code>, in R. A system winning 40% at 2.5R beats one winning 70% at 0.3R. This is why &quot;accuracy&quot; is the wrong goal — and why a bot optimising for &quot;mostly exact trades&quot; is optimising for the wrong number.</p>
+<p><strong>Position sizing.</strong> <code>size = (equity × risk% ) / stop distance</code>. Not &quot;how much can I afford&quot; — that question is how accounts die. The stop decides the size, never the reverse.</p>
+<p><strong>Drawdown math.</strong> Lose 50% and you need +100% to get back. This asymmetry is why risk per trade and daily loss caps matter more than signal quality.</p>
+<p><strong>Correlation and heat.</strong> Four long USD positions are one bet with four names. Portfolio heat — the sum of open risk — is the true exposure, and it is why this system caps both total heat and per-correlation-bucket exposure.</p>
+<p><strong>The stop is information.</strong> Placing it where the idea is proven wrong (not where it is comfortable) is the entire discipline. If your stop distance is too wide, cut size; never widen the stop.</p>
+<blockquote><strong>What to click in BOMEKI:</strong> Settings → Risk limits. Set risk per trade, daily loss cap, position slots, and max drawdown; then watch the Overview&#x27;s &quot;money at risk per trade&quot; line. That number is the honest cost of being wrong once.</blockquote>
+<hr />
+<h2>Module 6 — Execution quality, and why backtests lie</h2>
+<p><strong>Costs are a first-class input.</strong> Round-trip cost = spread when you enter + spread when you exit + commission + slippage + (for held positions) financing/swap. A 20 bps assumption is realistic for liquid majors and generous for small caps. Test at 10, 20 and 35 bps: if profitability only exists at 10, you have no edge, you have a cost assumption.</p>
+<p><strong>Five ways a backtest lies.</strong> Look-ahead (using a bar&#x27;s close to trade that bar), survivorship (delisted names vanish), overfitting (enough parameter tries will always fit history), multiple testing (a &quot;significant&quot; result from 200 attempts is noise), and friction-free fills (no spread, no slippage, no partial fills, no outages).</p>
+<p><strong>The professional sequence</strong> — and the one this repo followed:</p>
+<ol>
+<li>Write the hypothesis in words, before looking at results.</li>
+<li>Fix the rules; no re-tuning after seeing the equity curve.</li>
+<li>Split: train → walk-forward → <strong>sealed holdout touched once</strong>.</li>
+<li>Stress costs and slippage.</li>
+<li>Compare against the dumbest benchmark available: buy and hold.</li>
+<li>Report what failed. A result that only reports successes is marketing.</li>
+</ol>
+<blockquote><strong>What to click in BOMEKI:</strong> Strategy → evidence. Walk-forward efficiency, holdout results and cost sensitivity are printed with their plain-language meaning, including the verdicts that say &quot;this did not work&quot;.</blockquote>
+<hr />
+<h2>Module 7 — How the financial industry is actually organised</h2>
+<p>Knowing who is who protects you from being sold the wrong thing.</p>
+<ul>
+<li><strong>Broker-dealer.</strong> A firm that can both execute client orders (broker) and trade for its own book</li>
+</ul>
+<p>(dealer). In the US it registers with the SEC and is a FINRA member. Lion Street&#x27;s model — broker-dealer infrastructure wrapped around independent advisors — exists so small advisory practices can be supervised, compliant and insured without building a firm from scratch.</p>
+<ul>
+<li><strong>Registered Investment Adviser (RIA).</strong> Advises for a fee, owes fiduciary duty. Different duties</li>
+</ul>
+<p>than a broker-dealer, and the difference is legal, not cosmetic.</p>
+<ul>
+<li><strong>FCM / futures commission merchant.</strong> Holds and clears futures client accounts.</li>
+<li><strong>Liquidity provider / prime broker.</strong> Where institutional pricing and financing come from.</li>
+<li><strong>Market maker.</strong> Obliged (on many venues) to quote continuously, earns the spread, hedges inventory.</li>
+</ul>
+<p><strong>What a professional desk does before a trade:</strong> confirm the client&#x27;s instruction and suitability, check available margin and existing exposure, check the venue is open and the instrument is tradable, check for scheduled events, size to the risk budget, attach protective orders, log everything for audit, and report best execution. Notice how little of that is prediction.</p>
+<p><strong>Rules that exist in the real world.</strong> Leverage caps on retail CFDs (30:1 majors in the EU/UK), negative-balance protection, KYC/AML identity checks, restricted instruments, best-execution reporting and record retention. If a venue offers none of these, that is the risk, not the convenience.</p>
+<p><strong>Taxes are part of your return.</strong> Spread-betting, CFDs, futures and spot crypto are taxed differently in most jurisdictions, and frequent trading usually converts to income rather than capital gains. Ask an accountant in your own country — no bot can answer that for you.</p>
+<hr />
+<h2>Module 8 — A daily routine (this is what &quot;expert&quot; looks like in practice)</h2>
+<p><strong>Before the session (10 minutes).</strong> Check the economic calendar for high-impact events inside your holding window; note whether the market is in a trending or ranging regime on the daily; check the overnight range and where the session opens; confirm risk settings are what you think they are.</p>
+<p><strong>During (this is where discipline is tested).</strong> Size from the stop. Take the setups the rules define, not the ones that feel good. Leave the screen when there is nothing to do — overtrading is the most expensive hobby in finance. Respect the daily loss cap as if it were a physical wall, because the version of you that wants to &quot;make it back&quot; is the version that loses the account.</p>
+<p><strong>After (5 minutes).</strong> Log the trade <em>before</em> you know the result: what you saw, why you took it, what would have told you it was wrong. Then review weekly: hit rate, average R, biggest mistake, whether any rule was bent. A journal is the only tool that improves decisions rather than decorating them.</p>
+<blockquote><strong>What to click in BOMEKI:</strong> Overview → Today&#x27;s activity and Activity log. The log is the audit trail: what the bot saw, what it rejected, and why. Rejections are the most educational rows on the whole dashboard.</blockquote>
+<hr />
+<h2>Module 9 — Where you go next</h2>
+<p><strong>Free data and reading.</strong> Central bank sites (Fed, ECB, BoE) for statements and minutes; FRED for rates, inflation and the yield curve; the CFTC&#x27;s Commitments of Traders for positioning; exchange documentation for contract specs; BIS and IMF material for the plumbing. Books, in order of usefulness for a systematic trader: <em>Trading and Exchanges</em> (Harris) on structure, <em>Advances in Financial Machine Learning</em> (López de Prado) on research hygiene, <em>Fooled by Randomness</em> (Taleb) on luck, <em>Thinking in Bets</em> (Duke) on decision quality under uncertainty, <em>The Man Who Solved the Market</em> (Zuckerman) for how a real quant shop works.</p>
+<p><strong>The five questions to ask any strategy, including this bot.</strong> What is the hypothesis in one sentence? What has to be true for it to work? What would make it stop working? How does it fail — slowly or all at once? What is the worst realistic 12 months?</p>
+<p><strong>Honest expectation setting.</strong> Most retail trading loses money after costs; the studies are consistent on this. The defensible aim of a tool like this is not to beat the market with clever entries, it is to <em>survive</em> the market with disciplined sizing and to make every decision auditable. That is what the risk layer in this repo is worth — and it is worth more than any indicator.</p>
+<hr />
+<h2>Glossary (plain-language)</h2>
+<p><strong>Ask / bid</strong> — lowest price someone will sell at / highest someone will buy at. <strong>Spread</strong> — the gap; your first cost. <strong>Slippage</strong> — the difference between the price you wanted and the price you got. <strong>Liquidity</strong> — how much you can trade without moving the price. <strong>ATR</strong> — average distance price travels in a bar; the volatility unit used for stops. <strong>R</strong> — one unit of risk (your stop distance × size). <strong>Expectancy</strong> — average R per trade. <strong>Drawdown</strong> — fall from an equity peak. <strong>Heat</strong> — total open risk. <strong>Correlation</strong> — how similarly two positions move; four correlated longs are one bet. <strong>Leverage</strong> — borrowed exposure; it multiplies both outcomes. <strong>Margin call</strong> — your broker closing positions because equity fell below requirement. <strong>Swap/financing</strong> — the cost of holding overnight. <strong>Gap</strong> — price jumping between bars, straight through stops. <strong>Regime</strong> — the market&#x27;s current behaviour mode (trending, ranging, stressed). <strong>Best execution</strong> — a regulatory duty to get the client the best available outcome, not merely a fill. <strong>Holdout</strong> — data you are not allowed to look at until the strategy is finished. <strong>Walk-forward</strong> — repeated out-of-sample testing across rolling windows.</p>
+<hr />
+<p><em>Nothing in this document is investment advice, and no part of it can remove the risk of loss. It is the vocabulary and the discipline that make your own decisions legible — to you, later, when you review them.</em></p>
+<p style="margin-top:34px;font-size:12px;color:var(--dim)">Generated from
+<code>documentation/MARKETS_CURRICULUM.md</code> by <code>scripts_build_learn.py</code>.
+Educational material only — not investment advice.</p>
+</div></body></html>

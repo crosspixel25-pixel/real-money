@@ -1,4 +1,5 @@
 from __future__ import annotations
+import secrets
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
@@ -23,6 +24,10 @@ class LoginIn(BaseModel):
     password: str
 
 
+class PasscodeIn(BaseModel):
+    password: str = Field(min_length=1, description="the single personal password")
+
+
 class BrokerIn(BaseModel):
     label: str = "MT5 Demo"
     broker: str = ""
@@ -36,6 +41,63 @@ class BrokerIn(BaseModel):
 def audit(db, user_id, action, request=None, detail=None):
     db.add(AuditLog(user_id=user_id, action=action, ip=request.client.host if request and request.client else "",
                     user_agent=(request.headers.get("user-agent", "")[:250] if request else ""), detail=detail or {}))
+
+
+def _personal_user(db: Session) -> User:
+    """The one human this installation is for: the first admin account, created on demand.
+
+    Personal mode is not a second auth system — it is the same account and the same token, reached
+    with a password instead of an email. Risk settings, positions and history all stay attached to
+    this user, so nothing starts over when the login method changes."""
+    user = (db.query(User).filter(User.role == "admin").order_by(User.id.asc()).first()
+            or db.query(User).order_by(User.id.asc()).first())
+    if user:
+        return user
+    user = User(email=settings.personal_email.lower(), password_hash=hash_password(secrets.token_urlsafe(24)),
+                full_name="Owner", role="admin")
+    db.add(user); db.flush()
+    db.add(RiskConfig(user_id=user.id, name="default",
+                      risk_per_trade_pct=settings.risk_per_trade_pct,
+                      max_daily_loss_pct=settings.max_daily_loss_pct,
+                      max_open_positions=settings.max_open_positions,
+                      max_trades_per_day=settings.max_trades_per_day,
+                      max_drawdown_pct=settings.max_drawdown_pct,
+                      min_risk_reward=settings.min_risk_reward))
+    db.flush()
+    return user
+
+
+@router.get("/mode")
+def auth_mode():
+    """Tells the login screen what to ask for. Public on purpose: no account data, just the shape."""
+    return {
+        "personal": settings.personal_mode,
+        "requires": "password" if settings.personal_mode else "email+password",
+        "registration": (not settings.personal_mode) and settings.allow_registration,
+        "note": ("Personal installation: one password, no email, no sign-up."
+                 if settings.personal_mode else "Multi-user installation: email and password."),
+    }
+
+
+@router.post("/passcode")
+def passcode_login(body: PasscodeIn, request: Request, db: Session = Depends(get_db)):
+    """Sign in with the single password. Same account, same token as /login."""
+    if not settings.personal_mode:
+        raise HTTPException(status_code=404, detail="personal mode is off; use /api/auth/login")
+    ok = secrets.compare_digest(body.password.strip(), settings.app_passcode)
+    if not ok:
+        audit(db, 0, "passcode_failed", request); db.commit()
+        raise HTTPException(status_code=401, detail="that password is not right")
+    user = _personal_user(db)
+    token, jti, exp = create_access_token(user.id)
+    db.add(UserSession(user_id=user.id, jti=jti, ip=request.client.host if request.client else "",
+                       expires_at=exp))
+    user.last_login_at = datetime.now(timezone.utc)
+    audit(db, user.id, "passcode_login", request)
+    db.commit()
+    return {"access_token": token, "token_type": "bearer",
+            "user": {"id": user.id, "email": user.email, "role": user.role,
+                     "live_trading_allowed": user.live_trading_allowed}}
 
 
 @router.post("/register")
@@ -95,8 +157,10 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     risk = db.query(RiskConfig).filter(RiskConfig.user_id == user.id, RiskConfig.active == True).first()  # noqa: E712
     return {"id": user.id, "email": user.email, "full_name": user.full_name, "role": user.role,
             "live_trading_allowed": user.live_trading_allowed,
-            "risk_config": {c.name: getattr(risk, c.name) for c in RiskConfig.__table__.columns.keys()
-                            if c not in ("id", "user_id", "updated_at")} if risk else None}
+            # columns.keys() yields names, not objects — this used to raise AttributeError whenever a
+            # user actually had a risk config, so /api/auth/me 500'd for every real account
+            "risk_config": {name: getattr(risk, name) for name in RiskConfig.__table__.columns.keys()
+                            if name not in ("id", "user_id", "updated_at")} if risk else None}
 
 
 @router.post("/broker")
