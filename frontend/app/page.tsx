@@ -4,6 +4,7 @@ import Login from "@/components/Login";
 import Header from "@/components/Header";
 import Overview from "@/components/Overview";
 import Markets from "@/components/Markets";
+import Analysis from "@/components/Analysis";
 import Signals from "@/components/Signals";
 import Performance from "@/components/Performance";
 import Settings from "@/components/Settings";
@@ -20,6 +21,7 @@ const TABS = [
   { id: "setup", label: "Accounts", simpleLabel: "Set up" },
   { id: "strategy", label: "Strategy", simpleLabel: "Strategy" },
   { id: "markets", label: "Markets", simpleLabel: "Markets" },
+  { id: "analysis", label: "Analysis", simpleLabel: "Analysis" },
   { id: "signals", label: "Signals", simpleLabel: "Trades" },
   { id: "performance", label: "Performance", simpleLabel: "Results" },
   { id: "backtest", label: "Backtest", simpleLabel: "Test ideas" },
@@ -180,6 +182,7 @@ export default function Page() {
             )}
             {tab === "strategy" && <StrategyPanel simple={simple} />}
             {tab === "markets" && <Markets snap={snap} />}
+            {tab === "analysis" && <Analysis snap={snap} />}
             {tab === "signals" && <Signals snap={snap} />}
             {tab === "performance" && <Performance snap={snap} />}
             {tab === "backtest" && <BacktestPanel />}

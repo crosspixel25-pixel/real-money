@@ -22,6 +22,11 @@ PAGES = [
         "outs": [ROOT / "frontend" / "public" / "learn.html", ROOT / "learn.html"],
     },
     {
+        "src": ROOT / "documentation" / "CRYPTO_CURRICULUM.md",
+        "title": "The eight subjects",
+        "outs": [ROOT / "frontend" / "public" / "eight-subjects.html", ROOT / "eight-subjects.html"],
+    },
+    {
         "src": ROOT / "documentation" / "MT5_BROKERS.md",
         "title": "MT5 brokers that work",
         "outs": [ROOT / "frontend" / "public" / "mt5-brokers.html", ROOT / "mt5-brokers.html"],

@@ -37,6 +37,10 @@ async function request(path: string, init: RequestInit = {}) {
 
 export const api = {
   authMode: () => request("/api/auth/mode"),
+  analysis: (symbol: string, timeframe = "1h") =>
+    request(`/api/analysis/${encodeURIComponent(symbol)}?timeframe=${encodeURIComponent(timeframe)}`),
+  recordSignificance: () => request("/api/analysis/record/significance"),
+  mt5Terminal: () => request("/api/mt5/terminal"),
   symbolMap: (id: number, symbols: string[] = []) =>
     request(`/api/accounts/${id}/symbol-map`, { method: "POST", body: JSON.stringify({ symbols }) }),
   checkKeys: (body: any) => request("/api/accounts/check-keys", { method: "POST", body: JSON.stringify(body) }),

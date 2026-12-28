@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The eight subjects — BOMEKI</title>
+<style>
+  :root { --bg:#0b0f12; --panel:#11171c; --line:#1e2831; --text:#e6edf3; --dim:#8b9aa7;
+           --accent:#22d3a6; --blue:#5b9cf8; --amber:#f2b544; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+          font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 22px 90px; }
+  header.bar { position:sticky; top:0; background:rgba(11,15,18,.92); backdrop-filter:blur(8px);
+                border-bottom:1px solid var(--line); padding:10px 22px; display:flex; gap:12px;
+                align-items:center; font-size:12.5px; color:var(--dim); z-index:5; }
+  header.bar b { color:var(--text); font-weight:600; }
+  header.bar a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:27px; line-height:1.25; margin:18px 0 10px; letter-spacing:-.01em; }
+  h2 { font-size:20px; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:22px 0 8px; color:var(--accent); }
+  h4 { font-size:14px; margin:18px 0 6px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
+  p { margin:10px 0; }
+  a { color:var(--blue); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em;
+          background:#0e1418; border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  pre { background:#0e1418; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; }
+  pre code { border:0; background:none; padding:0; }
+  blockquote { margin:16px 0; padding:11px 14px; border-left:3px solid var(--accent);
+                background:rgba(34,211,166,.06); border-radius:0 8px 8px 0; color:#d6e3ea; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--panel); font-weight:600; }
+  ul, ol { margin:10px 0 10px 22px; padding:0; }
+  li { margin:5px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:26px 0; }
+  .toc { margin:16px 0 22px; padding:12px 14px; background:var(--panel); border:1px solid var(--line);
+          border-radius:10px; font-size:13.5px; }
+</style></head><body>
+<header class="bar"><b>BOMEKI</b><span>·</span><span>The eight subjects</span>
+  <span style="margin-left:auto"><a href="/">← back to the dashboard</a></span></header>
+<div class="wrap">
+<h1>The eight subjects — and where each one actually lives in this code</h1>
+<p>A curriculum is only worth anything if it points at working code. Every section below ends with the file, function or endpoint that does the thing being described, so you can read the maths instead of trusting a paragraph. Written for someone who has never traded and can read a little Python.</p>
+<p><strong>How to use this document.</strong> Read a section, then open the file it names and change one number. Watch what happens in the Analysis tab. That loop — read, change, observe — is the whole method.</p>
+<hr />
+<h2>1. Market fundamentals — BTC, ETH, altcoins, liquidity, cycles</h2>
+<p><strong>What it is.</strong> A market is a place where buyers and sellers meet. Price is not a value judgement; it is the last trade where someone was willing to sell and someone else was willing to buy. &quot;Liquidity&quot; means how much you can trade without moving the price: BTC absorbs millions in an instant, a small altcoin moves 5% on $20,000.</p>
+<p><strong>The things that actually matter.</strong></p>
+<table><thead><tr><th>Idea</th><th>What it means in practice</th></tr></thead><tbody>
+<tr><td>Market cap vs volume</td><td>Cap is size; volume is activity. A big coin can be quiet, a small one can be frantic.</td></tr>
+<tr><td>Liquidity</td><td>Thin books slip: your $1,000 order fills at worse prices than you clicked.</td></tr>
+<tr><td>Cycles</td><td>Crypto has run in multi-year expansion/contraction phases. That is a description of the past; nobody can date the next turn in advance.</td></tr>
+<tr><td>Correlation</td><td>In a crash, almost everything correlates to 1. Diversifying five altcoins is often one bet.</td></tr>
+<tr><td>Why BTC leads</td><td>It is the deepest book and the collateral of the ecosystem; when it moves, the rest is repriced.</td></tr>
+</tbody></table>
+<p><strong>In this code.</strong> <code>config/instruments.yaml</code> sets what is traded; <code>trading_engine/market_scanner/</code> ranks instruments by volatility and liquidity; <code>trading_engine/sessions.py</code> knows when each market is open.</p>
+<p><strong>What this project refuses.</strong> &quot;Altseason is coming&quot; style forecasts. The app reports spread, ATR and session — measurable things — and never a target price.</p>
+<hr />
+<h2>2. Technical analysis — RSI, MACD, EMA, SMA, Fibonacci, Ichimoku</h2>
+<p><strong>What it is.</strong> Arithmetic on past prices, drawn as lines. Nothing more. The value is that a lot of people watch the same lines, so orders cluster around them.</p>
+<table><thead><tr><th>Indicator</th><th>The one-sentence version</th><th>Formula in this repo</th></tr></thead><tbody>
+<tr><td>SMA(n)</td><td>The plain average of the last n closes.</td><td><code>trading_engine/indicators.py::sma</code></td></tr>
+<tr><td>EMA(n)</td><td>Same, but recent bars count more (span 2/(n+1)).</td><td><code>::ema</code></td></tr>
+<tr><td>RSI(14)</td><td>How one-sided recent moves are, 0–100. Above 70 = crowded up, below 30 = crowded down.</td><td><code>::rsi</code> (boundaries defined: no losses → 100)</td></tr>
+<tr><td>MACD</td><td>EMA12 − EMA26, plus a 9-bar EMA of that difference (the signal).</td><td><code>::macd</code></td></tr>
+<tr><td>Fibonacci</td><td>Proportions of a swing range: 0.236 / 0.382 / 0.5 / 0.618 / 0.786.</td><td><code>::fibonacci</code></td></tr>
+<tr><td>Ichimoku</td><td>Two range midpoints (9, 26) and a &quot;cloud&quot; projected from 26 bars ago.</td><td><code>::ichimoku</code></td></tr>
+</tbody></table>
+<p><strong>A trap worth knowing.</strong> Many free Ichimoku implementations draw the cloud at <em>today&#x27;s</em> bar using <em>future-looking</em> shifts, which flatters a backtest. This one returns the raw values, and the panel says &quot;projected onto this bar from 26 bars ago — not a forward forecast&quot;.</p>
+<p><strong>In the app.</strong> Analysis tab → the six KPI cards at the top; <code>GET /api/analysis/{symbol}</code> returns them.</p>
+<hr />
+<h2>3. Price action — support/resistance, breakouts, order blocks, market structure</h2>
+<p><strong>What it is.</strong> Reading the shape of the chart without indicators: where price turned before, whether it is making higher highs and higher lows, and where a move started.</p>
+<table><thead><tr><th>Concept</th><th>Plain definition</th><th>Code</th></tr></thead><tbody>
+<tr><td>Swing high/low</td><td>A bar that is the highest (or lowest) of the n bars either side. Only <em>knowable</em> n bars later — the code enforces that.</td><td><code>analysis/structure.py::swings</code></td></tr>
+<tr><td>Market structure</td><td>Two rising highs and two rising lows = uptrend; falling = downtrend; mixed = range.</td><td><code>::market_structure</code></td></tr>
+<tr><td>BOS vs CHoCH</td><td>Break of structure = continuation. Change of character = the first break <em>against</em> the trend.</td><td><code>::break_of_structure</code></td></tr>
+<tr><td>Order block</td><td>The last opposite-coloured candle before the impulse that broke structure — where the move started.</td><td><code>::order_blocks</code></td></tr>
+<tr><td>Fair value gap</td><td>A three-bar hole where price moved so fast no trading happened in between.</td><td><code>::fair_value_gaps</code></td></tr>
+<tr><td>Liquidity sweep</td><td>A wick beyond a swing that closes back inside: stops were taken.</td><td><code>::liquidity_sweeps</code></td></tr>
+<tr><td>Support/resistance</td><td>Clustered swing prices, counted by touches.</td><td><code>::support_resistance</code></td></tr>
+</tbody></table>
+<p><strong>Honesty rule in this file.</strong> Every function reports geometry and refuses motive. A candle cannot tell you whether &quot;institutions&quot; did something; it can tell you a level broke.</p>
+<hr />
+<h2>4. Advanced analysis — volume profile, VWAP, order book, liquidity sweeps</h2>
+<p><strong>What it is.</strong> Where trading actually happened, weighted by size.</p>
+<ul>
+<li><strong>VWAP</strong> — the average price weighted by volume. Institutions benchmark fills against it.</li>
+<li><strong>Volume profile</strong> — volume by price, not by time. <strong>POC</strong> is the price with the most volume; the</li>
+</ul>
+<p><strong>value area</strong> is the band holding ~70%; <strong>HVN/LVN</strong> are prices accepted vs rejected quickly.</p>
+<ul>
+<li><strong>Order book</strong> — resting bids and asks. Spread in basis points tells you the real cost of entering.</li>
+</ul>
+<p><strong>In this code.</strong> <code>analysis/structure.py::volume_profile</code>, <code>indicators.py::vwap</code>, <code>analysis/venue_data.py::order_book</code>, endpoints <code>GET /api/analysis/{symbol}</code> and <code>/api/analysis/{symbol}/orderbook</code>.</p>
+<p><strong>The limit, stated in the code.</strong> A true volume profile needs tick or footprint data. With broker candles we attribute each bar&#x27;s volume to its close, and the panel prints exactly that sentence.</p>
+<hr />
+<h2>5. Derivatives — futures, perpetuals, funding rates, options</h2>
+<p><strong>What it is.</strong> Contracts that derive value from an asset. A <strong>perpetual future</strong> never expires, so the exchange charges <strong>funding</strong> every interval to keep it near spot: when the rate is positive, longs pay shorts.</p>
+<p><strong>The arithmetic.</strong> <code>rate 0.0001</code> = 0.01% per interval. On Binance USDⓈ-M the default interval is <strong>8 hours</strong> (00:00 / 08:00 / 16:00 UTC), some contracts move to 4h or 1h when the rate hits a cap, and caps are ±2% generally (tighter for majors, e.g. ±0.3% on BTCUSDT). So 0.01% per 8h is 0.03% a day, about <strong>10.95% a year</strong> — a real cost of holding a leveraged long.</p>
+<p><strong>In this code.</strong> <code>analysis/derivatives.py</code> — <code>per_interval</code>, <code>cost_of_holding</code>, <code>zscore</code>, <code>basis_bps</code>, <code>open_interest_reading</code>. Live data: <code>analysis/venue_data.py::funding_snapshot</code>, endpoint <code>GET /api/analysis/{symbol}/funding</code>.</p>
+<p><strong>Why the interval is never assumed.</strong> The code returns <code>interval_source: &quot;venue&quot; | &quot;assumed 8h default — the venue did not say&quot;</code>. Multiplying a rate by &quot;3 per day&quot; silently is how funding tables end up wrong by 6×.</p>
+<p><strong>Options</strong> are out of scope: this project has no option chain, no greeks, and will not pretend to.</p>
+<hr />
+<h2>6. Risk management — stop-loss, take-profit, position sizing, drawdown</h2>
+<p><strong>The one section where being right matters less than being alive.</strong> Every trade in this app is created with its stop attached in the same order.</p>
+<table><thead><tr><th>Rule</th><th>Where</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Risk per trade</td><td><code>config/risk.yaml</code>, <code>risk_management/risk_manager.py</code></td><td>0.25% of equity; the size is <em>derived</em> from the stop distance, never guessed.</td></tr>
+<tr><td>Daily loss limit</td><td><code>risk_manager.roll_day</code></td><td>At −1% for the day, new entries stop until tomorrow.</td></tr>
+<tr><td>Max drawdown</td><td><code>risk_manager</code></td><td>At −5% peak-to-trough, the engine halts.</td></tr>
+<tr><td>Max open positions / trades per day</td><td><code>risk_manager</code></td><td>1 and 3 by default.</td></tr>
+<tr><td>Worst case shown in money</td><td>Home hero, trade card</td><td>&quot;If every stop is hit you lose $X&quot; — before you confirm.</td></tr>
+<tr><td>Refusal over oversizing</td><td><code>risk_manager</code></td><td>If the broker&#x27;s minimum lot risks more than the limit, the trade is not taken.</td></tr>
+</tbody></table>
+<p><strong>Read next:</strong> <code>documentation/RISK_MANUAL.md</code>. The measured drawdown at 0.25% risk was 47.7% on the 2018–2025 test — which is why the default is not 1%.</p>
+<hr />
+<h2>7. Quantitative trading — statistics, probability, backtesting, optimisation</h2>
+<p><strong>What it is.</strong> Deciding with numbers instead of stories, and being honest about how easily numbers lie.</p>
+<table><thead><tr><th>Tool</th><th>The question it answers</th><th>Code</th></tr></thead><tbody>
+<tr><td>Backtest with costs</td><td>Would this have worked after spread, commission and slippage?</td><td><code>trading_engine/backtest_v2.py</code>, <code>costs.py</code></td></tr>
+<tr><td>Walk-forward</td><td>Does it still work on data it never saw?</td><td><code>research/run_validation.py</code> (WFE 0.15)</td></tr>
+<tr><td>Permutation test</td><td>Could luck have produced this record?</td><td><code>analysis/significance.py::permutation_test</code></td></tr>
+<tr><td>Bootstrap interval</td><td>How uncertain is the average trade?</td><td><code>::bootstrap_ci</code></td></tr>
+<tr><td>Probabilistic Sharpe</td><td>P(true Sharpe &gt; 0), skew-aware</td><td><code>::probabilistic_sharpe</code></td></tr>
+<tr><td>Drawdown series</td><td>Worst peak-to-trough and longest underwater run</td><td><code>::drawdown_series</code></td></tr>
+</tbody></table>
+<p><strong>The uncomfortable results this project publishes:</strong> CORE 2018–2025 CAGR 31.6% with a 47.7% drawdown and walk-forward efficiency 0.15; out-of-sample −23.4%; the sealed holdout 15.5% CAGR at Sharpe 0.62; the AI layer measured at <strong>−0.18R per trade</strong> (i.e. it cost money). No edge here beats buy-and-hold. Those numbers are in <code>BUILD_REPORT.md</code> and <code>documentation/LIMITATIONS.md</code>, not buried.</p>
+<p><strong>Refusal:</strong> no &quot;optimisation&quot; that tunes parameters until the curve looks good. <code>optimize.py</code> reports in-sample vs out-of-sample side by side, and the README says which one to believe.</p>
+<hr />
+<h2>8. Automation — Python, APIs, machine learning, automated execution</h2>
+<p><strong>What it is.</strong> A loop that never gets bored: fetch data → decide → size → send order → protect → record.</p>
+<p><strong>The loop, end to end.</strong></p>
+<pre><code>broker.rates()  →  strategies  →  risk_manager  →  execution  →  position_manager  →  database
+     ↑                                   ↓                                          ↓
+  MT5 / Binance / practice      daily lock, dd lock, news gate                snapshot + audit log</code></pre>
+<table><thead><tr><th>Layer</th><th>File</th></tr></thead><tbody>
+<tr><td>Broker adapters (MT5, Binance spot/futures, paper, offline)</td><td><code>trading_engine/execution/*.py</code></td></tr>
+<tr><td>The loop and its gates</td><td><code>trading_engine/engine.py::cycle</code>, <code>_process_signal</code></td></tr>
+<tr><td>Trailing / break-even / time stops</td><td><code>trading_engine/position_manager/manager.py</code></td></tr>
+<tr><td>Event blackout (NFP/FOMC/CPI)</td><td><code>trading_engine/news_guard.py</code></td></tr>
+<tr><td>REST API (65 paths)</td><td><code>backend/app/routes/*.py</code></td></tr>
+<tr><td>Dashboard</td><td><code>frontend/</code> (Next 16 / React 19)</td></tr>
+</tbody></table>
+<p><strong>Where machine learning sits, honestly.</strong> The AI quality filter is measured at −0.18R per trade. It is kept because you can switch it off and see the difference yourself — not because it works. That is what &quot;evidence over assurance&quot; means in practice.</p>
+<p><strong>The safety rules automation needs, and this repo has:</strong> keys never leave the server, withdrawals stay off, live trading needs a typed authorisation phrase, a kill switch closes everything, and practice mode is the default.</p>
+<hr />
+<h2>Reading order for a beginner</h2>
+<ol>
+<li>This document, §6 (risk) then §8 (the loop) — know how the machine can hurt you and how it moves.</li>
+<li>§2 and §3 with the Analysis tab open, changing one parameter at a time.</li>
+<li>§7 — then read <code>LIMITATIONS.md</code>, which is the most useful file in the repository.</li>
+<li>§1, §4, §5 last: they matter most when you are sizing real money.</li>
+</ol>
+<p><em>See also: <code>documentation/MARKETS_CURRICULUM.md</code> (the market-mechanics course), <code>LIMITATIONS.md</code>, <code>documentation/RISK_MANUAL.md</code>, <code>documentation/MT5_BROKERS.md</code>.</em></p>
+<p style="margin-top:34px;font-size:12px;color:var(--dim)">Generated from
+<code>documentation/CRYPTO_CURRICULUM.md</code> by <code>scripts_build_learn.py</code>.
+Educational material only — not investment advice.</p>
+</div></body></html>

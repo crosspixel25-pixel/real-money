@@ -282,6 +282,51 @@ here — without the claims that cannot be checked:
 | "Live trader map", "traders around the world" | **Not built.** It would be decoration. The equivalent honest signal is the Activity log: what the bot saw, what it rejected, and why. |
 | "AI-powered" as a selling point | The AI filter here can only **reject or downgrade** a setup, never create one, and the research says the edge it was supposed to add is not measurable. Still labelled as a filter, not an oracle. |
 
+## 7b-5. Open-source work we learned from, and what we actually took
+
+Reading the code of established open-source crypto projects is cheaper than inventing the same wheels.
+What was taken is a *definition* or a *shape of a check*, never a dependency for anything this project
+does itself:
+
+| Project (topic: crypto) | What we took | What we did not take |
+| --- | --- | --- |
+| `ccxt/ccxt` — one API for 100+ venues | The idea of a thin adapter layer per venue behind one interface; ours is `trading_engine/execution/base.py` with MT5 / Binance / paper / offline implementations | A 100-exchange dependency. This project supports three venues it can test. |
+| `hummingbot/hummingbot` | Explicit separation of market data, order lifecycle and inventory; snapshot-shaped status | Market-making / HFT machinery that needs co-located infra and sub-second data |
+| `openbq-org/OpenBB` | Presenting a data point with its source and timestamp, never a bare number | Its enormous data-provider surface |
+| `joshyattridge/smart-money-concepts` | Plain-word definitions of swing highs/lows, BOS/CHoCH, order blocks, fair value gaps, liquidity (ICT vocabulary) | Leaning on the package: every function is re-implemented and unit-tested here, with the ambiguity rules stated |
+| `freqtrade`-style dry-run discipline | Nothing goes live before it has run on practice money and been checked | Hyper-optimised parameter search |
+
+**What was built because of it** (`trading_engine/analysis/`):
+
+- `structure.py` — swings (with `confirmed_at`, so no look-ahead), market structure, BOS vs CHoCH,
+  order blocks, fair value gaps, liquidity sweeps, support/resistance clusters, volume profile (POC,
+  70% value area, HVN/LVN)
+- `derivatives.py` — funding normalised across intervals, cost of holding, funding z-score, basis in
+  basis points, open-interest reading. The venue's interval is never assumed: the output says
+  `interval_source: "venue"` or `"assumed 8h default — the venue did not say"`
+- `significance.py` — sign-permutation test (is the record luck?), bootstrap interval, probabilistic
+  Sharpe, drawdown series. All refuse below 20–30 observations instead of printing a confident number
+- `venue_data.py` — public Binance funding / order-book fetches; a 451 or timeout is returned as data,
+  never as a zero
+- New indicators in `indicators.py`: stochastic, Ichimoku (no displaced-cloud look-ahead), Fibonacci,
+  VWAP, OBV — and RSI now defines its boundaries (no losses → 100) instead of masking them with 50
+
+**In the app:** new **Analysis** tab (`GET /api/analysis/{symbol}`, `/funding`, `/orderbook`,
+`/record/significance`) and the **eight-subject curriculum** at `documentation/CRYPTO_CURRICULUM.md`
+and `/eight-subjects.html`.
+
+## 7b-6. The MetaTrader 5 terminal, as a real panel
+
+`GET /api/mt5/terminal` reports what the terminal says about itself — build, path, whether it is
+connected to the broker, whether algorithmic trading is allowed, which account is logged in, how many
+symbols are in the Market Watch — or states plainly that there is no terminal on this machine and what to
+do about it. Set up → **MT5 terminal** in the dashboard; on Linux it says:
+
+> the MetaTrader5 Python package is not installed on this host — it is Windows-only
+
+That is the honest answer, not a failure state to be papered over. Nothing in that panel places an
+order.
+
 ## 7b-4. The design model (from the reference dashboard)
 
 The interface was rebuilt to the model of the dark portfolio screen you sent: near-black canvas, flat

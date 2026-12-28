@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Guide from "./Guide";
+import Mt5Terminal from "./Mt5Terminal";
 import { Switch } from "./ThemeToggle";
 import { Tip } from "./Help";
 import { api } from "@/lib/api";
@@ -78,9 +79,9 @@ type Report = { ok: boolean; at: string; report: any };
 const REPORT_KEY = "bomeki_account_reports";
 
 export default function AccountsHub({ snap, onRefresh, initialTab = "list" }: {
-  snap: any; onRefresh: () => void; initialTab?: "guided" | "list";
+  snap: any; onRefresh: () => void; initialTab?: "guided" | "list" | "mt5";
 }) {
-  const [tab, setTab] = useState<"guided" | "list">(initialTab);
+  const [tab, setTab] = useState<"guided" | "list" | "mt5">(initialTab);
   const [accounts, setAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [formVenue, setFormVenue] = useState<string>("");
@@ -238,7 +239,7 @@ export default function AccountsHub({ snap, onRefresh, initialTab = "list" }: {
           </p>
         </div>
         <div className="ml-auto flex rounded-lg border border-terminal-line p-0.5">
-          {([["list", "All accounts"], ["guided", "Guided setup"]] as const).map(([id, label]) => (
+          {([["list", "All accounts"], ["guided", "Guided setup"], ["mt5", "MT5 terminal"]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setTab(id)}
               className={cls("px-3 py-1.5 rounded-md text-[12px] font-semibold border transition-colors",
                 tab === id ? "border-terminal-accent/50 tint-accent text-terminal-accent"
@@ -260,7 +261,9 @@ export default function AccountsHub({ snap, onRefresh, initialTab = "list" }: {
         </div>
       )}
 
-      {tab === "guided" ? (
+      {tab === "mt5" ? (
+        <Mt5Terminal snap={snap} onRefresh={() => { refresh(); onRefresh(); }} />
+      ) : tab === "guided" ? (
         <Guide snap={snap} onRefresh={() => { refresh(); onRefresh(); }} onHome={() => setTab("list")} />
       ) : (
         <>

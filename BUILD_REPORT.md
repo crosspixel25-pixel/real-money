@@ -1,6 +1,6 @@
 # BOMEKI AI TRADING BOT — Build report
 
-**Delivered:** complete source, running API + dashboard, 157 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
+**Delivered:** complete source, running API + dashboard, 194 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
 Docker configuration, Windows VPS instructions, documentation.
 
 Live now in this workspace: dashboard on `:3000` (Next.js), API on `:8000` (FastAPI, paper mode,
@@ -262,3 +262,30 @@ resolves them with `trading_engine/instruments/mapping.py` (exact → suffix →
 what is missing, and refuses to guess when two candidates match. 10 tests cover the resolver and the
 endpoint's refusal paths; the engine rewrites its watchlist to the broker's names on start and records
 the ones it had to drop. Documentation: `documentation/MT5_BROKERS.md`, in-app at `/mt5-brokers.html`.
+
+---
+
+## Advanced analysis, the eight subjects, and the MT5 terminal panel
+
+Learned from the open-source crypto ecosystem (ccxt's adapter-per-venue shape, hummingbot's separation
+of data/lifecycle/inventory, OpenBB's "every number carries a source", and the ICT vocabulary defined
+plainly by `smart-money-concepts`), implemented here from scratch and unit-tested:
+
+| Module | Contents |
+| --- | --- |
+| `trading_engine/analysis/structure.py` | swings (with `confirmed_at` — no look-ahead), market structure, BOS vs CHoCH, order blocks, fair value gaps, liquidity sweeps, S/R clusters, volume profile |
+| `trading_engine/analysis/derivatives.py` | funding across intervals, cost of holding, z-score, basis bps, open-interest reading |
+| `trading_engine/analysis/significance.py` | sign-permutation test, bootstrap interval, probabilistic Sharpe, drawdown series |
+| `trading_engine/analysis/venue_data.py` | public funding / order-book fetches; failures returned as data |
+| `trading_engine/indicators.py` | + stochastic, Ichimoku (undisplaced), Fibonacci, VWAP, OBV; RSI boundaries defined |
+
+Endpoints (61 → 66 paths): `GET /api/analysis/{symbol}`, `/funding`, `/orderbook`,
+`/record/significance`, `GET /api/mt5/terminal`. Two new screens: **Analysis** and **MT5 terminal**.
+
+Tests 157 → **194** (37 new): 30 on the analysis maths (indicator values worked out by hand, swing
+confirmation timing, order-block geometry, POC placement, funding interval arithmetic, permutation and
+bootstrap behaviour on noise vs a real edge) and 7 on the endpoints, including that a missing venue
+reports the actual error and that the MT5 panel tells the truth on a non-Windows host.
+
+Curriculum: `documentation/CRYPTO_CURRICULUM.md` → `/eight-subjects.html`, mapping each of the eight
+subjects to the file and function that implements it.

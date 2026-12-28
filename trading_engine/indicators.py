@@ -14,9 +14,16 @@ def sma(close, period:int):
     return _s(close).rolling(period).mean()
 
 def rsi(close, period:int=14):
+    """Wilder's RSI. Boundary cases are defined rather than masked:
+    no losses at all → 100, no gains at all → 0, not a single change → neutral 50."""
     d=_s(close).diff(); gain=d.clip(lower=0); loss=-d.clip(upper=0)
     avg_gain=gain.ewm(alpha=1/period, adjust=False).mean(); avg_loss=loss.ewm(alpha=1/period, adjust=False).mean()
-    rs=avg_gain/avg_loss.replace(0,np.nan); out=100-(100/(1+rs)); return out.fillna(50.0)
+    rs=avg_gain/avg_loss.replace(0,np.nan)
+    out=100-(100/(1+rs))
+    out=out.mask((avg_loss==0)&(avg_gain>0), 100.0)     # only up bars: maximum strength
+    out=out.mask((avg_loss==0)&(avg_gain==0), 50.0)     # completely flat: no information
+    out=out.mask((avg_gain==0)&(avg_loss>0), 0.0)
+    return out.fillna(50.0)
 
 def macd(close, fast=12, slow=26, signal=9):
     ef=ema(close,fast); es=ema(close,slow); line=ef-es; sig=ema(line,signal)
@@ -79,3 +86,78 @@ def compute_all(df):
         **support_resistance(df),**breakout(df),**candlestick_patterns(df),
         "close":float(c.iloc[-1]),
     }
+
+
+# ─────────────── added for the advanced analysis panel ───────────────
+def stochastic(df, k_period: int = 14, d_period: int = 3):
+    """%K = where the close sits inside the recent high-low range, 0-100. %D is its 3-bar average."""
+    h, l, c = df["high"], df["low"], df["close"]
+    hh = h.rolling(k_period).max(); ll = l.rolling(k_period).min()
+    k = 100 * (c - ll) / (hh - ll).replace(0, np.nan)
+    return {"k": k.fillna(50.0), "d": k.rolling(d_period).mean()}
+
+
+def ichimoku(df, tenkan: int = 9, kijun: int = 26, senkou: int = 52):
+    """Ichimoku Kinko Hyo, the parts that are not displaced into the future.
+
+    • tenkan (conversion) — midpoint of the last 9 bars' range
+    • kijun (base) — midpoint of the last 26
+    • senkou A/B — the cloud, plotted 26 bars *ahead*; we return the raw values and say so, because
+      showing a cloud at the current bar (as many simplified implementations do) is look-ahead.
+    • chikou — close shifted 26 bars back; also future-referencing, returned as raw values only.
+    """
+    h, l, c = df["high"], df["low"], df["close"]
+    mid = lambda n: (h.rolling(n).max() + l.rolling(n).min()) / 2
+    tenkan_s, kijun_s = mid(tenkan), mid(kijun)
+    senkou_a = ((tenkan_s + kijun_s) / 2).shift(kijun)
+    senkou_b = mid(senkou).shift(kijun)
+    state = {
+        "tenkan": float(tenkan_s.iloc[-1]) if len(df) else None,
+        "kijun": float(kijun_s.iloc[-1]) if len(df) else None,
+        "cloud_a": float(senkou_a.iloc[-1]) if len(df) else None,
+        "cloud_b": float(senkou_b.iloc[-1]) if len(df) else None,
+        "note": "cloud values are the levels projected onto this bar from 26 bars ago — not a forward forecast",
+    }
+    if state["tenkan"] is not None and state["kijun"] is not None:
+        state["tenkan_above_kijun"] = state["tenkan"] > state["kijun"]
+    price = float(c.iloc[-1]) if len(df) else None
+    if price is not None and state["cloud_a"] is not None and state["cloud_b"] is not None:
+        top, bottom = max(state["cloud_a"], state["cloud_b"]), min(state["cloud_a"], state["cloud_b"])
+        state["price_vs_cloud"] = "above" if price > top else "below" if price < bottom else "inside"
+    return {"tenkan": tenkan_s, "kijun": kijun_s, "senkou_a": senkou_a, "senkou_b": senkou_b, "state": state}
+
+
+def fibonacci(df, lookback: int = 100, ratios=(0.236, 0.382, 0.5, 0.618, 0.786)):
+    """Retracement levels between the highest high and lowest low of the lookback window.
+
+    These are proportions of a range, not physics. The value is that thousands of traders watch the
+    same five numbers, so orders cluster there — which is a statement about crowding, not about magic.
+    """
+    window = df.tail(lookback)
+    hi, lo = float(window["high"].max()), float(window["low"].min())
+    up = float(window["close"].iloc[-1]) >= float(window["close"].iloc[0])
+    span = hi - lo
+    levels = {}
+    for r in ratios:
+        price = hi - span * r if up else lo + span * r
+        levels[f"{r:.3f}"] = round(price, 8)
+    return {"high": round(hi, 8), "low": round(lo, 8), "direction": "up-leg" if up else "down-leg",
+            "levels": levels, "lookback_bars": int(min(lookback, len(df)))}
+
+
+def vwap(df, anchor_period: int | None = None):
+    """Volume-weighted average price. With `anchor_period` it resets every N bars, otherwise it is
+    cumulative from the start of the frame (a running session VWAP)."""
+    typical = (df["high"] + df["low"] + df["close"]) / 3
+    vol = df["volume"].replace(0, np.nan).fillna(1.0)
+    pv = (typical * vol)
+    if anchor_period:
+        group = np.arange(len(df)) // int(anchor_period)
+        return pv.groupby(group).cumsum() / vol.groupby(group).cumsum()
+    return pv.cumsum() / vol.cumsum()
+
+
+def obv(df):
+    """On-balance volume: running total of volume, added on up bars and subtracted on down bars."""
+    direction = np.sign(df["close"].diff().fillna(0.0))
+    return (direction * df["volume"]).cumsum()
