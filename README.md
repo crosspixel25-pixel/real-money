@@ -212,6 +212,27 @@ just a password:
 PERSONAL_MODE=1 APP_PASSCODE="choose-something-long" uvicorn backend.app.main:app --port 8000
 ```
 
+**Where the password lives.** It is one environment variable, `APP_PASSCODE`, and nothing else —
+there is no user table to search and no reset email. Keep it in `.env` (git-ignored) rather than in
+the command line so it survives restarts:
+
+```bash
+# .env   — this file is never committed
+APP_PASSCODE=marble-lantern-6686
+```
+
+```bash
+# start the API with it
+set -a; . ./.env; set +a
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+```
+
+To change it: edit that one line and restart the API. No migration, no re-registration, and past
+tokens issued under the old password keep working until they expire (`ACCESS_TOKEN_MINUTES`). The
+comparison is case-sensitive and constant-time; a leading or trailing space is trimmed, so a phone
+keyboard's trailing space will not lock you out. Every failed attempt is written to the audit log —
+`GET /api/logs` shows it, which is how you tell "someone tried" from "I mistyped".
+
 `GET /api/auth/mode` tells the login screen what to ask for; `POST /api/auth/passcode` exchanges the
 password for the same token an email login would produce, against the same admin account — so your
 positions, risk settings and history are unchanged by the switch. Set `PERSONAL_MODE=0` to go back to
