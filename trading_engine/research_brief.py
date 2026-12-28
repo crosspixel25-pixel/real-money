@@ -36,7 +36,7 @@ def _side_of(sig) -> str:
 
 
 def build_brief(sig, snap: dict, info, positions: Iterable[Any] = (), *, venue: str = "",
-                live: bool = False, now: datetime | None = None) -> dict:
+                live: bool = False, now: datetime | None = None, news=None) -> dict:
     """Return {checks, verdict, score, supports, warns, against, unknown, as_of, limitations}."""
     now = now or datetime.now(timezone.utc)
     side = _side_of(sig)
@@ -182,11 +182,31 @@ def build_brief(sig, snap: dict, info, positions: Iterable[Any] = (), *, venue: 
         add("Exposure already open", SUPPORTS, "nothing else open",
             "this trade is the only risk on the book right now")
 
-    # 8-9 ── what this brief genuinely cannot see. Saying so is the whole point.
-    add("Scheduled news / central-bank events", UNKNOWN,
-        "no economic calendar is connected to this copy",
-        "check the calendar yourself — a rate decision inside your holding time can jump straight "
-        "through your stop, and no technical check sees it coming")
+    # 8 ── scheduled events: graded when a calendar file is present, honestly unchecked when not
+    st = news.status() if news is not None else None
+    blocking = news.blocking_event(getattr(sig, "symbol", "")) if news is not None else None
+    if st is None or not st.get("configured"):
+        add("Scheduled news / central-bank events", UNKNOWN,
+            "no events file is configured on this copy",
+            "add config/events.json and this row becomes a real check — until then, check the "
+            "calendar yourself: a rate decision inside your holding time can jump your stop")
+    elif blocking is not None:
+        add("Scheduled news / central-bank events", AGAINST,
+            f"{blocking.name} is inside the blackout window",
+            "a scheduled high-impact event is due now: new entries are paused on purpose")
+    else:
+        nxt = st.get("next")
+        ahead = ""
+        if nxt:
+            try:
+                dt = datetime.fromisoformat(str(nxt["at"]).replace("Z", "+00:00"))
+                hours = (dt - (now or datetime.now(timezone.utc))).total_seconds() / 3600
+                ahead = f"; next is {nxt['name']} in {hours:.1f}h"
+            except Exception:
+                ahead = f"; next is {nxt.get('name')}"
+        add("Scheduled news / central-bank events", SUPPORTS,
+            f"no event inside the {st.get('window_minutes', [30, 30])[0]} min window{ahead}",
+            "the calendar you loaded has nothing scheduled inside the protected window")
     add("Headlines and sentiment", UNKNOWN, "no news feed is connected to this copy",
         "a single headline can invalidate any setup on this card")
 

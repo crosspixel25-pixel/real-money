@@ -1,0 +1,11 @@
+{
+  "_comment": "Copy to config/events.json and replace with real event times from a calendar you trust. Times MUST include a timezone (Z or +02:00). Rows with no timezone are rejected and reported, never guessed.",
+  "events": [
+    {"at": "2027-01-08T13:30:00Z", "name": "US Non-Farm Payrolls (example)", "impact": "high", "currencies": ["USD"]},
+    {"at": "2027-01-13T13:30:00Z", "name": "US CPI (example)", "impact": "high", "currencies": ["USD"]},
+    {"at": "2027-01-28T19:00:00Z", "name": "FOMC rate decision (example)", "impact": "high", "currencies": ["USD"]},
+    {"at": "2027-01-15T07:00:00Z", "name": "UK GDP (example)", "impact": "medium", "currencies": ["GBP"]},
+    {"at": "2027-01-22T12:45:00Z", "name": "ECB rate decision (example)", "impact": "high", "currencies": ["EUR"]},
+    {"at": "2027-01-09T15:00:00Z", "name": "Gold-specific example", "impact": "high", "symbols": ["XAUUSD"]}
+  ]
+}

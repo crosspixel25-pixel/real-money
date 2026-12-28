@@ -27,6 +27,7 @@ from .market_scanner import MarketScanner
 from .models import Position, RiskDecision, Side, Signal, SignalStatus, SymbolInfo
 from .monitoring import HealthMonitor
 from .position_manager import PositionManager, TrailConfig
+from .news_guard import NewsGuard
 from .risk_management import RiskManager
 from .sessions import current_session, is_market_open, session_open
 from .strategies import build_strategies
@@ -69,6 +70,9 @@ class TradingEngine:
         self._proposals: dict[str, dict] = {}
         self._proposal_lock = threading.Lock()
         self.proposal_ttl_sec = 180
+        # scheduled-event blackout: refuses new entries around declared high-impact events.
+        # Exits are never blocked. With no events file it reports "not configured" honestly.
+        self.news = NewsGuard(getattr(cfg, "events_path", None) or "config/events.json")
         self.max_entry_drift = 0.25
         # while a human is reviewing a proposal, the autonomous loop stops opening new trades so the
         # person does not lose the opportunity to their own bot. Exits and protection keep running.
@@ -250,6 +254,8 @@ class TradingEngine:
             # the human is now in the loop: freeze autonomous entries while they think, so the free
             # slot cannot disappear between the search and the confirmation
             self._user_review_until = time.time() + self.proposal_ttl_sec
+            self.news.reload_if_changed()
+            out["news"] = self.news.status()
             out["limits"] = {
                 "trades_today": self.risk.state.trades_today,
                 "max_trades_per_day": self.cfg.risk.max_trades_per_day,
@@ -271,6 +277,11 @@ class TradingEngine:
                     info = self._info(sig.symbol)
                     if info is None:
                         out["rejected"].append({"symbol": sig.symbol, "reason": "no symbol specification"})
+                        continue
+                    news_reason = self.news.reason(sig.symbol)
+                    if news_reason:
+                        out["rejected"].append({"symbol": sig.symbol, "strategy": sig.strategy,
+                                                "reason": news_reason})
                         continue
                     if sig.side is Side.SELL and not getattr(self.broker, "supports_short", True):
                         out["rejected"].append({"symbol": sig.symbol, "strategy": sig.strategy,
@@ -333,7 +344,8 @@ class TradingEngine:
                 from .research_brief import build_brief
                 research = build_brief(sig, best["snap"], info, open_positions,
                                        venue=getattr(self.broker, "name", "paper"),
-                                       live=bool(getattr(self.broker, "is_live", False)))
+                                       live=bool(getattr(self.broker, "is_live", False)),
+                                       news=self.news)
             except Exception as e:  # the brief must never block a trade
                 log.warning("research brief failed: %s", e)
                 research = None
@@ -509,6 +521,13 @@ class TradingEngine:
                                     f"on a spot venue")
             self._update_signal(sig, {"venue": "spot_long_only"})
             return False
+        # scheduled-event blackout: a rate decision can jump any stop. Skip the entry entirely.
+        news_reason = self.news.reason(sig.symbol)
+        if news_reason:
+            sig.status = SignalStatus.REJECTED
+            sig.rejection_reason = news_reason
+            self._update_signal(sig, {"news_blackout": True})
+            return False
         # duplicate-order prevention: never act twice on the same bar for the same setup
         key = f"{sig.symbol}:{sig.strategy}"
         if sig.bar_time and self._last_trade_key.get(key) == sig.bar_time:
@@ -654,6 +673,7 @@ class TradingEngine:
             "closed_trades": self.closed_trades[-100:],
             "equity_curve": self.equity_curve[-500:],
             "performance": stats,
+            "news": self.news.status(),
             "risk": self.risk.status(acct),
             "health": self.health.check() if self.running else {"healthy": self.broker.connected},
             "config": {

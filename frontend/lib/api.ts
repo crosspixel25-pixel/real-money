@@ -52,6 +52,28 @@ export const api = {
   cycle: () => request("/api/engine/cycle", { method: "POST" }),
   emergencyStop: () => request("/api/engine/emergency-stop", { method: "POST" }),
   closeAll: () => request("/api/engine/close-all", { method: "POST" }),
+  news: () => request("/api/news"),
+  // CSV comes back as a file, so it is fetched with the token and saved as a blob
+  exportTrades: async () => {
+    const token = getToken();
+    const res = await fetch("/api/trade/export.csv", {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try { detail = (await res.json())?.detail ?? detail; } catch {}
+      throw new Error(detail);
+    }
+    const blob = await res.blob();
+    const name = `bomeki-trades-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.csv`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    return name;
+  },
   suspend: () => request("/api/engine/suspend", { method: "POST" }),
   resume: () => request("/api/engine/resume", { method: "POST" }),
   livePhrase: () => request("/api/engine/live-phrase"),

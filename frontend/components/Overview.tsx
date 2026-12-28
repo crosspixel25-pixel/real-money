@@ -104,6 +104,7 @@ function StatusCard({ head, snap, simple, positions, onStart, onStop, onScan, bu
             <h1 className="text-[17px] sm:text-[19px] font-semibold tracking-tight leading-snug">{head.title}</h1>
           </div>
           <p className="text-[13px] sm:text-[13.5px] text-terminal-text/80 mt-1.5 leading-relaxed max-w-3xl">{head.body}</p>
+          <NewsLine news={snap?.news} />
           {simple && (
             <p className="text-[11.5px] text-terminal-dim mt-2 leading-relaxed">
               Money at risk per trade: <b className="text-terminal-text">{money((snap?.account?.equity ?? 0) * (snap?.risk?.risk_per_trade_pct ?? 0.25) / 100)}</b>
@@ -261,5 +262,48 @@ function Advanced({ snap }: { snap: any }) {
         </ul>
       </Panel>
     </>
+  );
+}
+
+/** Scheduled-event status, stated plainly — including the honest case where nothing is loaded. */
+function NewsLine({ news }: { news: any }) {
+  if (!news) return null;
+  if (!news.configured) {
+    return (
+      <p className="text-[11.5px] mt-2 leading-relaxed text-terminal-amber">
+        Scheduled news is <b>not being checked</b> — no calendar is loaded. Add{" "}
+        <code className="text-terminal-text">config/events.json</code> (format:{" "}
+        <code className="text-terminal-text">config/events.example.json</code>) and the bot will pause
+        new entries around high-impact events.
+      </p>
+    );
+  }
+  if (news.in_blackout && news.blocking?.length) {
+    const e = news.blocking[0];
+    return (
+      <p className="text-[11.5px] mt-2 leading-relaxed text-terminal-red">
+        <b>Event blackout:</b> {e.name} ({e.at}). New entries are paused — open trades keep their
+        stops and can still be closed.
+      </p>
+    );
+  }
+  if (news.next) {
+    let when = "";
+    try {
+      const hrs = (new Date(news.next.at).getTime() - Date.now()) / 3.6e6;
+      when = hrs > 48 ? `in ${Math.round(hrs / 24)} days` : hrs > 1 ? `in ${hrs.toFixed(0)}h` : `in ${Math.round(hrs * 60)} min`;
+    } catch { when = news.next.at; }
+    return (
+      <p className="text-[11.5px] mt-2 leading-relaxed text-terminal-dim">
+        Next scheduled event: <b className="text-terminal-text">{news.next.name}</b> ({news.next.impact}){" "}
+        {when} — the bot pauses new entries {news.window_minutes?.[0] ?? 30} min before and{" "}
+        {news.window_minutes?.[1] ?? 30} min after.
+      </p>
+    );
+  }
+  return (
+    <p className="text-[11.5px] mt-2 leading-relaxed text-terminal-dim">
+      Calendar loaded ({news.events_loaded} event(s)) with nothing scheduled ahead — event risk is clear.
+    </p>
   );
 }

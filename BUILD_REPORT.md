@@ -1,6 +1,6 @@
 # BOMEKI AI TRADING BOT — Build report
 
-**Delivered:** complete source, running API + dashboard, 134 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
+**Delivered:** complete source, running API + dashboard, 147 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
 Docker configuration, Windows VPS instructions, documentation.
 
 Live now in this workspace: dashboard on `:3000` (Next.js), API on `:8000` (FastAPI, paper mode,
@@ -202,10 +202,27 @@ real account. Now covered by a test.
   permission table (withdrawals off, IP allowlist), testnet vs live, the first $0.25-risk live trade,
   a troubleshooting table keyed to the error strings above, and how to unlink/stop.
 
+## Event blackout and reportable performance
+
+Ideas worth taking from the vendor marketing pages, implemented without the unverifiable claims:
+
+* **`trading_engine/news_guard.py`** — pauses *new entries* around declared high-impact events
+  (default ±30 min). Exits are never blocked. The gate runs twice: at proposal time and again at
+  confirmation, so a card left open across an event cannot be confirmed through it. A row without a
+  timezone is reported as a bad row instead of being guessed. With no calendar file the dashboard,
+  the API and the research brief all say **"not being checked"** — the uncomfortable truth instead of
+  a reassuring blank.
+* **`GET /api/news`**, `PUT /api/news/window`, `GET /api/news/template`; banner on the home screen
+  (red during blackout, grey with the next event otherwise).
+* **`GET /api/trade/export.csv`** + *Download trades as CSV* on the Results tab: open positions,
+  closed trades, summary — with mode/venue/export time in the file header.
+* Deliberately **not** built: a fake "live trader map" or any claim that the AI layer creates edge.
+  The honest equivalent is the activity log and the −0.18R figure printed on every trade card.
+
 ## Numbers
 
-* 134 tests, all green (`pytest tests`), ~27 s (15 core allocator, 13 strategy/preview, 11 trade flow,
-  6 personal-mode + research brief, 7 Binance linking).
+* 147 tests, all green (`pytest tests`), ~20 s (15 core allocator, 13 strategy/preview, 11 trade flow,
+  6 personal-mode + research brief, 7 Binance linking, 13 news guard + CSV export).
 * Frontend on React 19.3.1 / Next.js 16.5.3; `npm run build` succeeds (static prerender, Turbopack).
 * 48 REST paths + 1 WebSocket endpoint (`api/openapi.json`).
 * 14 PostgreSQL tables.

@@ -60,6 +60,8 @@ class EngineConfig:
     mt5_login: int = int(os.getenv("MT5_LOGIN","0") or 0)
     mt5_password: str = os.getenv("MT5_PASSWORD","")
     mt5_server: str = os.getenv("MT5_SERVER","")
+    # scheduled-event blackout: path to the calendar the guard reads (see NEWS_GUARD.md)
+    events_path: str = os.getenv("EVENTS_PATH", "config/events.json")
 
 BINANCE_INSTRUMENTS = [
     InstrumentConfig("BTCUSDT","crypto",max_spread_points=2000,atr_multiplier_sl=2.0,atr_multiplier_tp=4.0,

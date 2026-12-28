@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from .config import settings
 from .database import init_db
 from .engine_service import service, sync_positions_table
-from .routes import accounts, admin, auth, backtest, engine, market, preview, strategy, trade
+from .routes import accounts, admin, auth, backtest, engine, market, news, preview, strategy, trade
 from .security import decode_token
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
@@ -70,7 +70,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins or ["*"],
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 for r in (auth.router, accounts.router, engine.router, market.router, backtest.router,
-          strategy.router, trade.router, preview.router, admin.router):
+          strategy.router, trade.router, preview.router, news.router, admin.router):
     app.include_router(r)
 
 

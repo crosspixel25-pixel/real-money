@@ -246,6 +246,21 @@ POST /api/trade/cancel  {"id": …}   # discard it
 GET  /api/trade/pending             # what is waiting for you
 ```
 
+## 7b-2. What we took from the marketing pages — and what we refused to copy
+
+Other vendors advertise "AI-powered", "proprietary algorithms" and a live trader map showing dots
+that are not traders. The useful *features* behind that language are real, so they are implemented
+here — without the claims that cannot be checked:
+
+| Advertised elsewhere | Here |
+| --- | --- |
+| "Dynamic position manager" — breakeven + trailing | Already shipped: break-even at +1R, ATR trail after +1.2R, time stop, and risk is never widened (`trading_engine/position_manager/manager.py`, wired into every cycle). |
+| "News event protection" around NFP/FOMC/CPI | **Implemented now** — `trading_engine/news_guard.py`. Entries are paused around events **you declare** in `config/events.json`. No calendar loaded ⇒ the dashboard says *"news is not being checked"* instead of pretending. Format and limits: `documentation/NEWS_GUARD.md`. |
+| "Performance analytics and exportable reports" | **Implemented now** — *Download trades as CSV* on the Results tab, and `GET /api/trade/export.csv`: open positions, closed trades and the summary, with the mode and venue written into the file so it can never be mistaken for a different run. |
+| "Comprehensive trade history, win rate, P&L" | Already on the Results tab, computed from this engine's own records, with the caveat next to it. |
+| "Live trader map", "traders around the world" | **Not built.** It would be decoration. The equivalent honest signal is the Activity log: what the bot saw, what it rejected, and why. |
+| "AI-powered" as a selling point | The AI filter here can only **reject or downgrade** a setup, never create one, and the research says the edge it was supposed to add is not measurable. Still labelled as a filter, not an oracle. |
+
 ## 7c. Learn the markets
 
 `documentation/MARKETS_CURRICULUM.md` is a nine-module curriculum written for a beginner but pitched
