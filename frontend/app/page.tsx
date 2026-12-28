@@ -124,13 +124,14 @@ export default function Page() {
 
       {/* the safety story, always visible, in plain words */}
       {snap && (
-        <div className={cls("px-3 sm:px-4 py-1.5 text-[11.5px] leading-relaxed border-b flex flex-wrap gap-x-3 gap-y-1",
-          snap.mode === "live" ? "bg-terminal-red/10 border-terminal-red/30 text-terminal-red"
-                               : "bg-terminal-blue/[0.07] border-terminal-blue/20 text-terminal-blue")}>
-          <span className="font-bold uppercase tracking-wider text-[10px]">
-            {snap.mode === "live" ? "LIVE — real money" : "Practice mode — no real money"}
+        <div className={cls("px-3 sm:px-5 py-2 text-[11.5px] leading-relaxed border-b flex flex-wrap gap-x-3 gap-y-1 items-center",
+          snap.mode === "live" ? "bg-terminal-red/10 border-terminal-red/25 text-terminal-red"
+                               : "bg-terminal-panel/60 border-terminal-line text-terminal-dim")}>
+          <span className={cls("pill text-[10.5px] font-semibold",
+            snap.mode === "live" ? "pill-sell" : "pill-flat text-terminal-text/80")}>
+            {snap.mode === "live" ? "LIVE — real money" : "Practice — no real money"}
           </span>
-          <span className="text-terminal-text/70">
+          <span className="text-terminal-text/65">
             {snap.mode === "live"
               ? "Orders are real. Every trade carries a stop-loss; the daily limit stops trading if you lose too much in one day."
               : "Prices and fills are simulated or read-only. Nothing can reach your real account in this mode."}
@@ -148,23 +149,22 @@ export default function Page() {
       )}
       {error && <div className="bg-terminal-red/10 border-b border-terminal-red/30 px-4 py-1.5 text-[11.5px] text-terminal-red">{error}</div>}
 
-      <nav className="px-2 sm:px-4 pt-1 flex gap-1 border-b border-terminal-line/60 overflow-x-auto">
+      <nav className="px-2 sm:px-5 flex gap-0.5 sm:gap-1 border-b border-terminal-line overflow-x-auto">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={cls("px-3 py-2 text-[12px] sm:text-[11px] whitespace-nowrap font-semibold border-b-2 -mb-px transition-colors",
-              simple ? "" : "uppercase tracking-[0.16em]",
-              tab === t.id ? "border-terminal-accent text-terminal-accent" : "border-transparent text-terminal-dim hover:text-terminal-text")}>
+            className={cls("px-3 py-2.5 text-[12.5px] whitespace-nowrap font-medium border-b-2 -mb-px transition-colors",
+              tab === t.id ? "border-terminal-text text-terminal-text" : "border-transparent text-terminal-dim hover:text-terminal-text")}>
             {simple ? t.simpleLabel : t.label}
             {t.id === "setup" && newUser && <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-terminal-amber align-middle" />}
           </button>
         ))}
-        <div className="ml-auto hidden md:flex items-center gap-3 text-[10px] text-terminal-dim num pb-1 pl-3">
+        <div className="ml-auto hidden md:flex items-center gap-3 text-[10.5px] text-terminal-dim num pb-1 pl-3">
           {!simple && <><span>session {snap?.session ?? "—"}</span><span>cycle {snap?.cycle ?? 0}</span></>}
           <span>{snap?.server_time ? new Date(snap.server_time).toLocaleTimeString() : ""}</span>
         </div>
       </nav>
 
-      <main className="flex-1 p-2 sm:p-3 min-h-0">
+      <main className="flex-1 p-3 sm:p-5 min-h-0">
         {!snap ? <div className="text-terminal-dim text-sm p-4">Connecting to the engine…</div> : (
           <>
             {tab === "home" && newUser && (
@@ -188,7 +188,7 @@ export default function Page() {
         )}
       </main>
 
-      <footer className="border-t border-terminal-line px-3 sm:px-4 py-1.5 text-[10px] text-terminal-dim flex flex-wrap gap-x-4 gap-y-1">
+      <footer className="border-t border-terminal-line px-3 sm:px-5 py-2 text-[10.5px] text-terminal-dim flex flex-wrap gap-x-4 gap-y-1">
         <span>Trading involves substantial risk of loss. Past performance is not indicative of future results.</span>
         <span className="ml-auto">{snap?.broker ?? "—"} · {snap?.data_source ?? "—"} · v1.0.0</span>
       </footer>

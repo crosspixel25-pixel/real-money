@@ -35,15 +35,21 @@ def main() -> int:
     ap.add_argument("--api", default="http://127.0.0.1:8000")
     ap.add_argument("--email", default="demo@bomeki.ai")
     ap.add_argument("--password", default="demo-password-123")
+    ap.add_argument("--passcode", default="", help="personal installation: one password, no email")
     ap.add_argument("--out", default="dashboard-preview.html")
     args = ap.parse_args()
 
-    try:
-        auth = post_json(f"{args.api}/api/auth/login", {"email": args.email, "password": args.password})
-        token = auth["access_token"]
-    except Exception as e:
-        print(f"login failed ({e}); exporting an unauthenticated shell", file=sys.stderr)
-        token = ""
+    token = ""
+    # personal installations (one password) first, then the email login used by multi-user setups
+    for path, body in (("/api/auth/passcode", {"password": args.passcode or args.password}),
+                       ("/api/auth/login", {"email": args.email, "password": args.password})):
+        try:
+            token = post_json(f"{args.api}{path}", body)["access_token"]
+            break
+        except Exception as e:
+            print(f"{path} failed ({e})", file=sys.stderr)
+    if not token:
+        print("no login worked; exporting an unauthenticated shell", file=sys.stderr)
 
     snap = get_json(f"{args.api}/api/dashboard", token) if token else {}
     extra = {}

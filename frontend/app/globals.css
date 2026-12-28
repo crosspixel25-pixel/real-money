@@ -2,59 +2,163 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   Design model: the reference dashboard (dark, flat, mint accent)
+   ─────────────────────────────────────────────────────────────────────────────
+   Rules taken from it and applied everywhere:
+   • near-black canvas, one flat surface tone, hairline borders — no heavy shadows
+   • colour is information only: mint = positive / live-right, soft red = negative,
+     amber = needs attention, blue = neutral state. Nothing is tinted for decoration.
+   • labels are small, sentence case, grey; numbers are large, tight, tabular
+   • one accent action per screen; everything else is an outline button
+   Both themes share one component tree — every value below is a CSS variable, so
+   day mode is the same design in daylight, not a different app.
+   ───────────────────────────────────────────────────────────────────────────── */
+
 /* ---------- palettes ---------- */
 :root, [data-theme="dark"] {
-  --t-bg: 5 7 10;      --t-panel: 11 15 20;   --t-panel2: 16 23 32;
-  --t-line: 27 37 50;  --t-text: 230 237 243; --t-dim: 139 155 176;
-  --t-accent: 0 224 138; --t-blue: 90 160 255; --t-red: 255 95 110;
-  --t-amber: 245 165 36; --t-violet: 168 85 247;
-  --t-on-accent: 3 12 8; --t-on-danger: 15 4 6;
+  --t-bg: 8 9 11;       --t-panel: 15 16 20;   --t-panel2: 22 24 30;
+  --t-line: 33 36 44;   --t-text: 237 240 244; --t-dim: 139 145 158;
+  --t-accent: 52 211 153; --t-blue: 110 168 254; --t-red: 248 113 113;
+  --t-amber: 245 180 66;  --t-violet: 167 139 250;
+  --t-on-accent: 5 18 13; --t-on-danger: 24 6 8;
   --t-glow: 0 0 0;
+  --t-surface-flat: 0 0 0;
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --t-bg: 244 247 251;  --t-panel: 255 255 255; --t-panel2: 238 243 249;
-  --t-line: 208 218 230; --t-text: 16 24 38;   --t-dim: 90 106 128;
-  --t-accent: 4 120 87;  --t-blue: 29 78 216;  --t-red: 190 18 60;
-  --t-amber: 161 98 7;   --t-violet: 109 40 217;
+  --t-bg: 246 247 249;  --t-panel: 255 255 255; --t-panel2: 241 243 246;
+  --t-line: 218 222 229; --t-text: 17 20 26;    --t-dim: 104 112 126;
+  --t-accent: 5 122 85;  --t-blue: 30 82 214;   --t-red: 190 32 48;
+  --t-amber: 158 96 8;   --t-violet: 109 40 217;
   --t-on-accent: 255 255 255; --t-on-danger: 255 255 255;
   --t-glow: 255 255 255;
+  --t-surface-flat: 0 0 0;
   color-scheme: light;
 }
 
 html, body { background: rgb(var(--t-bg)); color: rgb(var(--t-text)); }
-body { font-feature-settings: "tnum" 1; }
-
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: rgb(var(--t-panel)); }
-::-webkit-scrollbar-thumb { background: rgb(var(--t-line)); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: rgb(var(--t-dim)); }
-
-.panel { @apply bg-terminal-panel border border-terminal-line rounded-lg; }
-.panel-head { @apply flex items-center justify-between px-3 py-2 border-b border-terminal-line; }
-.panel-title { @apply text-[11px] uppercase tracking-[0.18em] text-terminal-dim font-semibold; }
-.num { @apply font-mono tabular-nums; }
-.th { @apply text-[10px] uppercase tracking-wider text-terminal-dim font-semibold text-left py-1.5 px-2; }
-.td { @apply py-1.5 px-2 text-[12px] border-t border-terminal-line/60; }
-.pos { @apply text-terminal-accent; }
-.neg { @apply text-terminal-red; }
-.btn { @apply px-2.5 py-1 rounded text-[11px] font-semibold border transition-colors; }
-.btn-ghost { @apply border-terminal-line text-terminal-dim hover:text-terminal-text hover:border-terminal-dim; }
-.btn-danger { @apply border-terminal-red/50 text-terminal-red hover:bg-terminal-red/10; }
-.btn-accent { @apply border-terminal-accent/50 text-terminal-accent hover:bg-terminal-accent/10; }
-.grid-bg {
-  background-image: linear-gradient(rgb(var(--t-line) / 0.35) 1px, transparent 1px),
-                    linear-gradient(90deg, rgb(var(--t-line) / 0.35) 1px, transparent 1px);
-  background-size: 36px 36px;
+body {
+  font-feature-settings: "tnum" 1, "cv05" 1;
+  letter-spacing: -0.003em;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* solid buttons keep readable text in both themes */
-.solid-accent { background: rgb(var(--t-accent)); color: rgb(var(--t-on-accent)); }
-.solid-danger { background: rgb(var(--t-red)); color: rgb(var(--t-on-danger)); }
-.solid-accent:hover, .solid-danger:hover { filter: brightness(1.08); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--t-line)); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--t-dim) / 0.6); }
 
-/* soft tinted panels (used for the hero and status cards) */
+/* ---------- surfaces ---------- */
+.panel {
+  @apply border border-terminal-line;
+  border-radius: 14px;
+  background: rgb(var(--t-panel));
+}
+.panel-head { @apply flex items-center justify-between px-4 py-3 border-b border-terminal-line; }
+.panel-title { @apply text-[12.5px] font-medium text-terminal-dim; letter-spacing: 0; }
+
+.card { @apply border border-terminal-line; border-radius: 14px; background: rgb(var(--t-panel)); }
+.card-pad { @apply px-4 py-4 sm:px-5; }
+.hairline { @apply border-terminal-line; }
+
+/* ---------- numbers ---------- */
+.num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.pos { @apply text-terminal-accent; }
+.neg { @apply text-terminal-red; }
+
+.kpi-label { @apply text-[11.5px] text-terminal-dim; }
+.kpi-value {
+  font-size: 20px; line-height: 1.25; font-weight: 600;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.015em;
+}
+.kpi-sub { @apply text-[11px] text-terminal-dim; }
+
+/* the one big number a screen is allowed (the reference's portfolio value) */
+.hero-label { @apply text-[12px] text-terminal-dim; }
+.hero-num {
+  font-size: clamp(34px, 5vw, 46px); line-height: 1.05; font-weight: 500;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+}
+.hero-caption { @apply text-[11.5px] text-terminal-dim; }
+
+/* ---------- tables ---------- */
+.th {
+  @apply text-[11px] font-medium text-terminal-dim text-left px-3 py-2;
+  letter-spacing: 0; white-space: nowrap;
+}
+.td { @apply px-3 py-2.5 text-[12.5px] border-t border-terminal-line/70; white-space: nowrap; }
+.row-hover { @apply transition-colors; }
+.row-hover:hover { background: rgb(var(--t-panel2) / 0.55); }
+
+/* ---------- buttons ---------- */
+.btn {
+  @apply px-3 py-1.5 text-[12px] font-medium border transition-colors;
+  border-radius: 9px;
+}
+.btn-ghost { @apply border-terminal-line text-terminal-dim hover:text-terminal-text; }
+.btn-ghost:hover { border-color: rgb(var(--t-dim) / 0.5); }
+.btn-danger { @apply border-terminal-red/45 text-terminal-red; }
+.btn-danger:hover { @apply bg-terminal-red/10; border-color: rgb(var(--t-red) / 0.7); }
+.btn-accent { @apply border-terminal-accent/45 text-terminal-accent; }
+.btn-accent:hover { @apply bg-terminal-accent/10; border-color: rgb(var(--t-accent) / 0.7); }
+
+/* solid buttons: exactly one per screen, and it is the primary action */
+.solid-accent {
+  background: rgb(var(--t-accent)); color: rgb(var(--t-on-accent));
+  border-radius: 10px; font-weight: 600;
+}
+.solid-danger { background: rgb(var(--t-red)); color: rgb(var(--t-on-danger)); border-radius: 10px; font-weight: 600; }
+.solid-accent:hover, .solid-danger:hover { filter: brightness(1.06); }
+.solid-accent:disabled, .solid-danger:disabled { filter: none; }
+
+/* ---------- segmented control (the reference's 1d / 7d / 30d / 90d) ---------- */
+.seg {
+  @apply inline-flex items-center gap-0.5 p-0.5 border border-terminal-line;
+  border-radius: 10px; background: rgb(var(--t-panel2) / 0.7);
+}
+.seg-item {
+  @apply px-2.5 py-1 text-[11.5px] font-medium text-terminal-dim transition-colors;
+  border-radius: 8px;
+}
+.seg-item:hover { color: rgb(var(--t-text)); }
+.seg-item[data-active="true"] {
+  background: rgb(var(--t-panel)); color: rgb(var(--t-text));
+  box-shadow: 0 0 0 1px rgb(var(--t-line));
+}
+
+/* ---------- status pills ---------- */
+.pill {
+  @apply inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium border;
+  border-radius: 99px;
+}
+.pill-buy { @apply text-terminal-accent; background: rgb(var(--t-accent) / 0.10); border-color: rgb(var(--t-accent) / 0.30); }
+.pill-sell { @apply text-terminal-red; background: rgb(var(--t-red) / 0.10); border-color: rgb(var(--t-red) / 0.30); }
+.pill-flat { @apply text-terminal-dim border-terminal-line bg-terminal-panel2/60; }
+
+/* symbol token: the reference's little coloured coin disc */
+.sym-dot {
+  @apply grid place-items-center shrink-0 text-[10px] font-bold;
+  width: 22px; height: 22px; border-radius: 99px;
+  background: rgb(var(--t-panel2)); border: 1px solid rgb(var(--t-line));
+}
+
+/* ---------- header chips ---------- */
+.chip {
+  @apply inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11.5px] text-terminal-dim border border-terminal-line;
+  border-radius: 9px; background: rgb(var(--t-panel) / 0.7);
+}
+.chip-strong { @apply text-terminal-text; border-color: rgb(var(--t-dim) / 0.35); }
+
+/* soft tints (kept: they carry meaning, not decoration) */
 .tint-accent { background: rgb(var(--t-accent) / 0.08); }
 .tint-blue   { background: rgb(var(--t-blue) / 0.08); }
 .tint-amber  { background: rgb(var(--t-amber) / 0.10); }
 .tint-red    { background: rgb(var(--t-red) / 0.08); }
+
+/* the canvas texture stays very faint — the reference has none on the dashboard */
+.grid-bg {
+  background-image: linear-gradient(rgb(var(--t-line) / 0.16) 1px, transparent 1px),
+                    linear-gradient(90deg, rgb(var(--t-line) / 0.16) 1px, transparent 1px);
+  background-size: 44px 44px;
+}

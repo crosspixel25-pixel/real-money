@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { money, pct, signed, cls, price } from "@/lib/format";
-import { Stat, Panel, Badge } from "./Stat";
+import { Stat, Panel, Badge, Kpi, Segmented, SymDot } from "./Stat";
+import EquityChart from "./EquityChart";
 import { Tip } from "./Help";
 import { moneySentence, plainReason, statusHeadline, strategyName, usd } from "@/lib/plain";
 import FindTrade from "./FindTrade";
@@ -27,12 +28,12 @@ export default function Overview({ snap, simple, onStart, onStop, onScan, busy }
 
       {simple ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <BigNumber label="Money in the account" value={money(snap?.account?.balance)} sub={<><Tip term="Balance" /> — cash only, open trades not included</>} />
-            <BigNumber label="Today" value={usd(risk.day_pnl ?? 0)} tone={(risk.day_pnl ?? 0) > 0 ? "pos" : (risk.day_pnl ?? 0) < 0 ? "neg" : "neutral"}
-              sub={`${risk.trades_today ?? 0} of ${risk.max_trades_per_day ?? 3} trades used today`} />
-            <BigNumber label="Open trades" value={String(positions.length)} sub={positions.length ? "each one has a stop-loss already set" : "nothing at risk right now"} />
-          </div>
+          <Hero snap={snap} />
+
+          <p className="text-[11.5px] px-1 text-terminal-dim leading-relaxed">
+            <Tip term="Equity" /> is what the account is worth right now, including open trades.{" "}
+            <Tip term="Balance" /> is cash only.
+          </p>
 
           <p className="text-[13px] px-1 text-terminal-text/80 leading-relaxed">{moneySentence(snap)}</p>
 
@@ -83,15 +84,108 @@ export default function Overview({ snap, simple, onStart, onStop, onScan, busy }
   );
 }
 
+
+/* ------------------------------ portfolio hero ------------------------------
+   The reference's top block: one big number, its context, and the equity line
+   with a range control. The range control really filters the stored curve —
+   it is not decoration.                                                   */
+
+const RANGES = [
+  { id: "1d", label: "1d", days: 1 },
+  { id: "7d", label: "7d", days: 7 },
+  { id: "30d", label: "30d", days: 30 },
+  { id: "all", label: "All", days: 0 },
+] as const;
+type RangeId = typeof RANGES[number]["id"];
+
+function Hero({ snap }: { snap: any }) {
+  const [range, setRange] = useState<RangeId>("7d");
+  const a = snap?.account ?? {};
+  const perf = snap?.performance ?? {};
+  const risk = snap?.risk ?? {};
+  const positions: any[] = snap?.positions ?? [];
+  const live = snap?.mode === "live";
+
+  const equity = Number(a.equity ?? 0);
+  const cash = Number(a.balance ?? 0);
+  const floating = positions.reduce((s: number, p: any) => s + (Number(p.profit) || 0), 0);
+  const totalPL = Number(perf.total_profit ?? 0);
+  const today = Number(risk.day_pnl ?? 0);
+  const worst = positions.reduce((s: number, p: any) => s + (Number(p.risk_amount) || 0), 0);
+
+  const all: { t: string; equity: number }[] = snap?.equity_curve ?? [];
+  const spec = RANGES.find((r) => r.id === range)!;
+  const cutoff = spec.days ? Date.now() - spec.days * 864e5 : 0;
+  const curve = all.filter((p) => {
+    const ts = new Date(p.t).getTime();
+    return Number.isFinite(ts) && ts >= cutoff;
+  });
+
+  return (
+    <section className="card card-pad">
+      <div className="flex flex-col xl:flex-row xl:items-start gap-6">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h2 className="hero-label">Portfolio value</h2>
+            <span className={cls("pill", live ? "pill-sell" : "pill-flat")}>
+              {live ? "live money" : "practice"}
+            </span>
+          </div>
+          <div className="hero-num mt-1.5">{money(equity)}</div>
+          <div className="hero-caption mt-1.5">
+            <span className="num">{a.currency ?? "USD"}</span> · cash <b className="num text-terminal-text/85">{money(cash)}</b>
+            {positions.length > 0 && <> · open <b className={cls("num", floating >= 0 ? "pos" : "neg")}>{signed(floating)}</b></>}
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4">
+            <Kpi label="Total P/L" value={signed(totalPL)} tone={totalPL > 0 ? "pos" : totalPL < 0 ? "neg" : "neutral"}
+              sub={`${perf.trades ?? 0} closed trade${(perf.trades ?? 0) === 1 ? "" : "s"}`} />
+            <Kpi label="Today" value={signed(today)} tone={today > 0 ? "pos" : today < 0 ? "neg" : "neutral"}
+              sub={`${risk.trades_today ?? 0} of ${risk.max_trades_per_day ?? 3} trades used`} />
+            <Kpi label="Open positions" value={String(positions.length)}
+              sub={positions.length ? "every one has a stop" : "nothing at risk"} />
+            <Kpi label="Worst case" value={positions.length ? money(worst) : "—"}
+              tone={positions.length ? "neg" : "neutral"} sub={positions.length ? "if every stop is hit" : "no open trades"} />
+          </div>
+        </div>
+
+        <div className="xl:w-[340px] shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="hero-label">Equity</span>
+            <Segmented options={RANGES.map((r) => ({ id: r.id, label: r.label }))} value={range} onChange={setRange} />
+          </div>
+          {curve.length >= 2 ? (
+            <div className="mt-2">
+              <EquityChart points={curve} height={150} />
+              <div className="text-[10.5px] text-terminal-dim mt-1">
+                {curve.length} stored points · one per engine cycle
+                {spec.days ? ` in the last ${spec.days} day${spec.days === 1 ? "" : "s"}` : ""}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-2 h-[150px] grid place-items-center text-center px-3 border border-terminal-line rounded-[10px]">
+              <p className="text-[11.5px] text-terminal-dim leading-relaxed">
+                {all.length === 0
+                  ? "No equity history yet — the bot stores a point each time it looks for a trade."
+                  : `Only ${curve.length} point${curve.length === 1 ? "" : "s"} in this window. Pick a longer range.`}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------- status ------------------------------- */
 
 function StatusCard({ head, snap, simple, positions, onStart, onStop, onScan, busy }: any) {
   const tone = head.tone as "pos" | "amber" | "red" | "blue";
   const ring = {
-    pos: "border-terminal-accent/40 bg-terminal-accent/[0.07]",
-    amber: "border-terminal-amber/40 bg-terminal-amber/[0.07]",
-    red: "border-terminal-red/40 bg-terminal-red/[0.07]",
-    blue: "border-terminal-blue/40 bg-terminal-blue/[0.07]",
+    pos: "border-terminal-accent/25 bg-terminal-accent/[0.035]",
+    amber: "border-terminal-amber/30 bg-terminal-amber/[0.04]",
+    red: "border-terminal-red/30 bg-terminal-red/[0.04]",
+    blue: "border-terminal-blue/30 bg-terminal-blue/[0.04]",
   }[tone];
   const dot = { pos: "bg-terminal-accent", amber: "bg-terminal-amber", red: "bg-terminal-red", blue: "bg-terminal-blue" }[tone];
 
@@ -129,17 +223,6 @@ function StatusCard({ head, snap, simple, positions, onStart, onStop, onScan, bu
         </div>
       )}
     </section>
-  );
-}
-
-function BigNumber({ label, value, sub, tone }: any) {
-  return (
-    <div className="panel px-4 py-3">
-      <div className="text-[11px] uppercase tracking-[0.14em] text-terminal-dim">{label}</div>
-      <div className={cls("num text-[24px] font-semibold leading-tight mt-0.5",
-        tone === "pos" && "text-terminal-accent", tone === "neg" && "text-terminal-red")}>{value}</div>
-      <div className="text-[11px] text-terminal-dim mt-0.5">{sub}</div>
-    </div>
   );
 }
 
@@ -181,6 +264,7 @@ function Advanced({ snap }: { snap: any }) {
 
   return (
     <>
+      <Hero snap={snap} />
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2">
         <Stat label="Balance" value={money(a.balance)} sub={a.currency ?? "USD"} />
         <Stat label="Equity" value={money(a.equity)} sub={`free ${money(a.free_margin)}`} pulse={snap?.running} />
@@ -188,7 +272,7 @@ function Advanced({ snap }: { snap: any }) {
         <Stat label="Daily P/L" value={money(dayPnl)} tone={dayPnl > 0 ? "pos" : dayPnl < 0 ? "neg" : "neutral"} sub={`limit -${pct(risk.max_daily_loss_pct ?? 1, 2)}`} />
         <Stat label="Total P/L" value={money(perf.total_profit ?? 0)} tone={(perf.total_profit ?? 0) > 0 ? "pos" : (perf.total_profit ?? 0) < 0 ? "neg" : "neutral"} sub={`${perf.trades ?? 0} closed trades`} />
         <Stat label="Win rate" value={pct(perf.win_rate ?? 0, 1)} sub={`${perf.wins ?? 0}W / ${perf.losses ?? 0}L`} />
-        <Stat label="Profit factor" value={(perf.profit_factor ?? 0).toFixed(2)} sub={`expectancy ${money(perf.expectancy ?? 0)}`} tone={(perf.profit_factor ?? 0) >= 1 ? "pos" : "neg"} />
+        <Stat label="Profit factor" value={(perf.profit_factor ?? 0).toFixed(2)} sub={`expectancy ${money(perf.expectancy ?? 0)}`} tone={(perf.trades ?? 0) === 0 ? "neutral" : (perf.profit_factor ?? 0) >= 1 ? "pos" : "neg"} />
         <Stat label="Drawdown" value={pct(-(risk.drawdown_pct ?? 0), 2)} tone={(risk.drawdown_pct ?? 0) > 0 ? "neg" : "neutral"} sub={`lock at -${pct(risk.max_drawdown_pct ?? 5, 1)}`} />
       </div>
 
@@ -228,9 +312,11 @@ function Advanced({ snap }: { snap: any }) {
               </tr></thead>
               <tbody>
                 {positions.map((p: any) => (
-                  <tr key={p.ticket} className="hover:bg-terminal-panel2/40">
-                    <td className="td font-semibold">{p.symbol}</td>
-                    <td className="td"><span className={cls("num font-bold", p.side === "BUY" ? "pos" : "neg")}>{p.side}</span></td>
+                  <tr key={p.ticket} className="row-hover">
+                    <td className="td font-medium">
+                      <span className="flex items-center gap-2"><SymDot symbol={p.symbol} />{p.symbol}</span>
+                    </td>
+                    <td className="td"><span className={cls("pill", p.side === "BUY" ? "pill-buy" : "pill-sell")}>{p.side}</span></td>
                     <td className="td num">{p.volume}</td>
                     <td className="td num">{price(p.entry_price)}</td>
                     <td className="td num">{price(p.current_price)}</td>

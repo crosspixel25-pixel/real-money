@@ -14,16 +14,16 @@ export default function Header({
   const [more, setMore] = useState(false);
 
   return (
-    <header className="border-b border-terminal-line bg-terminal-panel/90 backdrop-blur sticky top-0 z-20">
-      <div className="px-3 sm:px-4 py-2.5 flex items-center gap-3 flex-wrap">
+    <header className="border-b border-terminal-line bg-terminal-bg/85 backdrop-blur sticky top-0 z-20">
+      <div className="px-3 sm:px-5 py-2.5 flex items-center gap-3 flex-wrap">
         {/* brand */}
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-terminal-accent/15 border border-terminal-accent/40 grid place-items-center">
-            <span className="text-terminal-accent font-mono font-bold text-sm">B</span>
+          <div className="w-8 h-8 rounded-[10px] bg-terminal-panel2 border border-terminal-line grid place-items-center">
+            <span className="text-terminal-text font-bold text-[13px]">B</span>
           </div>
           <div className="leading-tight">
-            <div className="text-[13px] font-semibold tracking-tight">BOMEKI <span className="text-terminal-accent">AI</span></div>
-            <div className="text-[9px] uppercase tracking-[0.18em] text-terminal-dim">
+            <div className="text-[13.5px] font-semibold tracking-tight">BOMEKI <span className="text-terminal-accent">AI</span></div>
+            <div className="text-[10.5px] text-terminal-dim">
               {simple ? "your trading assistant" : `${snap?.broker ?? "broker"} · ${snap?.data_source ?? "—"}`}
             </div>
           </div>
@@ -31,9 +31,8 @@ export default function Header({
 
         {/* the one thing that must never be ambiguous */}
         <span
-          className={cls("flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider",
-            live ? "border-terminal-red text-terminal-red bg-terminal-red/10 animate-pulse-slow"
-                 : "border-terminal-blue/50 text-terminal-blue bg-terminal-blue/10")}
+          className={cls("pill",
+            live ? "pill-sell animate-pulse-slow" : "text-terminal-accent border-terminal-accent/30 bg-terminal-accent/10")}
           title={live ? "Real money is being used" : "Practice money only"}
         >
           <span className={cls("w-1.5 h-1.5 rounded-full", live ? "bg-terminal-red" : "bg-terminal-blue")} />
@@ -67,13 +66,13 @@ export default function Header({
           {simple ? (
             <>
               <button onClick={onEmergency} disabled={busy}
-                className="px-3 py-1.5 rounded-lg border border-terminal-red/50 text-terminal-red text-[11px] font-bold hover:bg-terminal-red/10 disabled:opacity-50">
+                className="px-3 py-1.5 rounded-[9px] border border-terminal-red/45 text-terminal-red text-[11.5px] font-semibold hover:bg-terminal-red/10 disabled:opacity-50">
                 <span className="hidden sm:inline">Stop everything</span><span className="sm:hidden">Stop</span>
               </button>
               <div className="relative">
                 <button onClick={() => setMore((m) => !m)} className="btn btn-ghost" aria-expanded={more}>⋯<span className="ml-1 hidden sm:inline">more</span></button>
                 {more && (
-                  <div className="absolute right-0 mt-1 w-44 rounded-lg border border-terminal-line bg-terminal-panel2 shadow-2xl shadow-black/60 p-1 z-30"
+                  <div className="absolute right-0 mt-1 w-48 rounded-[12px] border border-terminal-line bg-terminal-panel p-1 z-30"
                        onMouseLeave={() => setMore(false)}>
                     {[
                       ["Look for trades now", onCycle],
@@ -83,7 +82,7 @@ export default function Header({
                       ["Sign out", onLogout],
                     ].map(([label, fn]: any) => (
                       <button key={label} onClick={() => { setMore(false); fn?.(); }} disabled={busy}
-                        className="w-full text-left px-2.5 py-1.5 rounded text-[11px] text-terminal-text/85 hover:bg-terminal-line/60 disabled:opacity-50">
+                        className="w-full text-left px-2.5 py-2 rounded-[8px] text-[12px] text-terminal-text/85 hover:bg-terminal-panel2 disabled:opacity-50">
                         {label}
                       </button>
                     ))}

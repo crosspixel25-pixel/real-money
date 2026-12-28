@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { price, cls, timeAgo } from "@/lib/format";
-import { Panel, Badge } from "./Stat";
+import { Panel, Badge, SymDot } from "./Stat";
 
 export default function Signals({ snap }: { snap: any }) {
   const signals = snap?.signals ?? [];
@@ -20,10 +20,14 @@ export default function Signals({ snap }: { snap: any }) {
           </tr></thead>
           <tbody>
             {signals.map((s: any, i: number) => (
-              <tr key={i} onClick={() => setSel(i)} className={cls("cursor-pointer hover:bg-terminal-panel2/60", sel === i && "bg-terminal-panel2/80")}>
+              <tr key={i} onClick={() => setSel(i)} className={cls("cursor-pointer row-hover", sel === i && "bg-terminal-panel2/70")}>
                 <td className="td text-terminal-dim">{timeAgo(s.created_at)}</td>
-                <td className="td font-semibold">{s.symbol}</td>
-                <td className={cls("td num font-bold", s.side === "BUY" ? "pos" : "neg")}>{s.side}</td>
+                <td className="td font-medium">
+                  <span className="flex items-center gap-2"><SymDot symbol={s.symbol} />{s.symbol}</span>
+                </td>
+                <td className="td">
+                  <span className={cls("pill", s.side === "BUY" ? "pill-buy" : "pill-sell")}>{s.side}</span>
+                </td>
                 <td className="td">{s.strategy}</td>
                 <td className="td">
                   <div className="flex items-center gap-1.5">

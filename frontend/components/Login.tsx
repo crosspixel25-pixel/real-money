@@ -42,36 +42,36 @@ export default function Login({ onAuthed, demo }: { onAuthed: () => void; demo?:
   }
 
   return (
-    <div className="min-h-screen grid place-items-center grid-bg px-4 py-8">
-      <div className="w-full max-w-md">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-11 h-11 rounded-xl bg-terminal-accent/15 border border-terminal-accent/40 grid place-items-center">
-            <span className="text-terminal-accent font-mono font-bold text-lg">B</span>
+    <div className="min-h-screen grid place-items-center grid-bg px-4 py-10">
+      <div className="w-full max-w-[420px]">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded-[11px] bg-terminal-panel border border-terminal-line grid place-items-center">
+            <span className="text-terminal-text font-bold text-[15px]">B</span>
           </div>
           <div>
-            <h1 className="text-[17px] font-semibold tracking-tight leading-tight">BOMEKI <span className="text-terminal-accent">AI</span></h1>
+            <h1 className="text-[16px] font-semibold tracking-tight leading-tight">BOMEKI <span className="text-terminal-accent">AI</span></h1>
             <p className="text-[11.5px] text-terminal-dim">Your trading assistant — start with practice money</p>
           </div>
         </div>
 
-        <div className="mb-4 rounded-xl border border-terminal-blue/30 bg-terminal-blue/[0.07] px-3.5 py-3 text-[12.5px] leading-relaxed text-terminal-text/85">
-          <b className="text-terminal-blue">Nothing is at risk yet.</b> You start in practice mode: real prices,
+        <div className="mb-4 rounded-[12px] border border-terminal-line bg-terminal-panel px-4 py-3 text-[12.5px] leading-relaxed text-terminal-text/75">
+          <b className="text-terminal-text">Nothing is at risk yet.</b> You start in practice mode: real prices,
           simulated money. Connecting a real account is a separate, deliberate step — and live trading stays locked
           until you type an authorization phrase.
         </div>
 
-        <form onSubmit={submit} className="panel p-5 space-y-3">
+        <form onSubmit={submit} className="card card-pad space-y-3.5">
           {personal ? (
             <>
-              <div className="rounded-lg border border-terminal-line bg-terminal-bg px-3 py-2.5">
+              <div className="rounded-[10px] border border-terminal-line bg-terminal-panel2/60 px-3 py-2.5">
                 <p className="text-[12px] text-terminal-text/85">
                   <b>Personal installation.</b> This copy is yours alone — one password, no email, no sign-up.
                 </p>
               </div>
               <label className="block">
-                <span className="text-[12px] font-semibold text-terminal-dim">Password</span>
+                <span className="text-[11.5px] text-terminal-dim">Password</span>
                 <input required autoFocus type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 w-full bg-terminal-bg border border-terminal-line rounded-lg px-3 py-2.5 text-sm outline-none focus:border-terminal-accent/60"
+                  className="mt-1.5 w-full bg-terminal-panel2/70 border border-terminal-line rounded-[10px] px-3 py-2.5 text-[13.5px] outline-none focus:border-terminal-text/40 transition-colors"
                   placeholder="your password" />
               </label>
             </>
@@ -87,40 +87,40 @@ export default function Login({ onAuthed, demo }: { onAuthed: () => void; demo?:
               </div>
               {mode === "register" && (
                 <label className="block">
-                  <span className="text-[12px] font-semibold text-terminal-dim">Your name (optional)</span>
+                  <span className="text-[11.5px] text-terminal-dim">Your name (optional)</span>
                   <input value={name} onChange={(e) => setName(e.target.value)}
-                    className="mt-1 w-full bg-terminal-bg border border-terminal-line rounded-lg px-3 py-2.5 text-sm outline-none focus:border-terminal-accent/60" placeholder="Trader" />
+                    className="mt-1.5 w-full bg-terminal-panel2/70 border border-terminal-line rounded-[10px] px-3 py-2.5 text-[13.5px] outline-none focus:border-terminal-text/40 transition-colors" placeholder="Trader" />
                 </label>
               )}
               <label className="block">
-                <span className="text-[12px] font-semibold text-terminal-dim">Email</span>
+                <span className="text-[11.5px] text-terminal-dim">Email</span>
                 <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full bg-terminal-bg border border-terminal-line rounded-lg px-3 py-2.5 text-sm outline-none focus:border-terminal-accent/60" placeholder="you@example.com" />
+                  className="mt-1.5 w-full bg-terminal-panel2/70 border border-terminal-line rounded-[10px] px-3 py-2.5 text-[13.5px] outline-none focus:border-terminal-text/40 transition-colors" placeholder="you@example.com" />
               </label>
               <label className="block">
-                <span className="text-[12px] font-semibold text-terminal-dim">Password</span>
+                <span className="text-[11.5px] text-terminal-dim">Password</span>
                 <input required type="password" minLength={10} value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 w-full bg-terminal-bg border border-terminal-line rounded-lg px-3 py-2.5 text-sm outline-none focus:border-terminal-accent/60" placeholder="at least 10 characters" />
+                  className="mt-1.5 w-full bg-terminal-panel2/70 border border-terminal-line rounded-[10px] px-3 py-2.5 text-[13.5px] outline-none focus:border-terminal-text/40 transition-colors" placeholder="at least 10 characters" />
               </label>
             </>
           )}
 
           {error && <p className="text-[12.5px] text-terminal-red border border-terminal-red/30 bg-terminal-red/5 rounded-lg px-3 py-2">{error}</p>}
 
-          <button type="submit" disabled={busy} className="w-full py-3 rounded-lg solid-accent font-bold text-[14px] hover:brightness-110 disabled:opacity-50">
+          <button type="submit" disabled={busy} className="w-full py-3 solid-accent text-[13.5px] disabled:opacity-50">
             {busy ? "One moment…" : personal ? "Unlock" : mode === "login" ? "Sign in to the dashboard" : "Create my account"}
           </button>
 
           {!personal && demo && mode === "login" && (
             <button type="button" onClick={() => { setEmail(demo.email); setPassword(demo.password); }}
-              className="w-full py-2 rounded-lg border border-terminal-line text-[12px] text-terminal-dim hover:text-terminal-text hover:border-terminal-dim">
+              className="w-full py-2 rounded-[9px] border border-terminal-line text-[12px] text-terminal-dim hover:text-terminal-text">
               use the demo account
             </button>
           )}
 
           {!personal && (
             <button type="button" onClick={() => { setAskPasscode(true); setPassword(""); setError(""); }}
-              className="w-full py-2 rounded-lg border border-terminal-line text-[12px] text-terminal-dim hover:text-terminal-text hover:border-terminal-dim">
+              className="w-full py-2 rounded-[9px] border border-terminal-line text-[12px] text-terminal-dim hover:text-terminal-text">
               this copy has a single password instead
             </button>
           )}

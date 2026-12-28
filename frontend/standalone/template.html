@@ -6,28 +6,28 @@
 <title>BOMEKI AI TRADING BOT — Terminal</title>
 <style>
   :root{
-    --bg:#05070a; --panel:#0b0f14; --panel2:#101720; --line:#1b2532;
-    --text:#e6edf3; --dim:#8b9bb0; --accent:#00e08a; --red:#ff4d5e;
-    --amber:#f5a524; --blue:#3b82f6; --violet:#a855f7;
-    --on-accent:#04120c; --on-danger:#16070a;
-    --text-70:rgba(230,237,243,.70); --text-82:rgba(230,237,243,.82);
-    --text-88:rgba(230,237,243,.88);
-    --soft:rgba(16,23,32,.45); --soft2:rgba(16,23,32,.60);
-    --line-55:rgba(27,37,50,.55); --line-60:rgba(27,37,50,.60);
+    --bg:#08090b; --panel:#0f1014; --panel2:#16181e; --line:#21242c;
+    --text:#edf0f4; --dim:#8b919e; --accent:#34d399; --red:#f87171;
+    --amber:#f5b442; --blue:#6ea8fe; --violet:#a78bfa;
+    --on-accent:#05120d; --on-danger:#180608;
+    --text-70:rgba(237,240,244,.70); --text-82:rgba(237,240,244,.82);
+    --text-88:rgba(237,240,244,.88);
+    --soft:rgba(22,24,30,.55); --soft2:rgba(22,24,30,.70);
+    --line-55:rgba(33,36,44,.55); --line-60:rgba(33,36,44,.65);
   }
   [data-theme="light"]{
-    --bg:#f4f7fb; --panel:#ffffff; --panel2:#eef3f9; --line:#d0dae6;
-    --text:#101826; --dim:#5a6a80; --accent:#047857; --red:#be123c;
-    --amber:#a16207; --blue:#1d4ed8; --violet:#6d28d9;
+    --bg:#f6f7f9; --panel:#ffffff; --panel2:#f1f3f6; --line:#dadee5;
+    --text:#11141a; --dim:#68707e; --accent:#057a55; --red:#be2030;
+    --amber:#9e6008; --blue:#1e52d6; --violet:#6d28d9;
     --on-accent:#ffffff; --on-danger:#ffffff;
-    --text-70:rgba(16,24,38,.70); --text-82:rgba(16,24,38,.82);
-    --text-88:rgba(16,24,38,.88);
-    --soft:rgba(238,243,249,.75); --soft2:rgba(238,243,249,.9);
-    --line-55:rgba(208,218,230,.75); --line-60:rgba(208,218,230,.85);
+    --text-70:rgba(17,20,26,.70); --text-82:rgba(17,20,26,.82);
+    --text-88:rgba(17,20,26,.88);
+    --soft:rgba(241,243,246,.75); --soft2:rgba(241,243,246,.9);
+    --line-55:rgba(218,222,229,.75); --line-60:rgba(218,222,229,.85);
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
     font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
   a{color:var(--blue);text-decoration:none}
   .wrap{min-height:100vh;display:flex;flex-direction:column}
@@ -35,14 +35,14 @@
   header{border-bottom:1px solid var(--line);background:color-mix(in srgb, var(--panel) 88%, transparent);
     position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
   .hrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 16px}
-  .logo{width:28px;height:28px;border-radius:6px;background:color-mix(in srgb, var(--accent) 14%, transparent);
+  .logo{width:28px;height:28px;border-radius:9px;background:color-mix(in srgb, var(--accent) 14%, transparent);
     border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);display:grid;place-items:center;
     color:var(--accent);font-weight:700;font-size:13px}
   .brand{line-height:1.15}
   .brand b{font-size:13px;letter-spacing:-.2px;font-family:Inter,system-ui,sans-serif}
   .brand small{display:block;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
   .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .badge{padding:2px 7px;border-radius:4px;border:1px solid var(--line);color:var(--dim);
+  .badge{padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);
     font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;white-space:nowrap}
   .badge.pos{border-color:color-mix(in srgb, var(--accent) 45%, transparent);color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent)}
   .badge.neg{border-color:color-mix(in srgb, var(--red) 45%, transparent);color:var(--red);background:color-mix(in srgb, var(--red) 12%, transparent)}
@@ -52,7 +52,7 @@
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
   .dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
   .spacer{margin-left:auto}
-  .btn{background:none;border:1px solid var(--line);color:var(--dim);border-radius:4px;
+  .btn{background:none;border:1px solid var(--line);color:var(--dim);border-radius:9px;
     padding:4px 9px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
     cursor:pointer;font-family:inherit;transition:.15s}
   .btn:hover{color:var(--text);border-color:var(--dim)}
@@ -78,7 +78,7 @@
     .g3,.g2{grid-template-columns:1fr}}
   @media(max-width:760px){.g8,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px;
     position:relative;overflow:hidden}
   .card .k{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--dim)}
   .card .v{font-size:19px;font-weight:700;margin-top:2px;letter-spacing:-.3px}
@@ -87,7 +87,7 @@
   .pulseline{position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;
     background:var(--accent);animation:pulse 2s infinite}
 
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
     display:flex;flex-direction:column;min-height:0}
   .panel > .head{display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding:7px 11px;border-bottom:1px solid var(--line)}

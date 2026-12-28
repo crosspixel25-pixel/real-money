@@ -282,6 +282,26 @@ here — without the claims that cannot be checked:
 | "Live trader map", "traders around the world" | **Not built.** It would be decoration. The equivalent honest signal is the Activity log: what the bot saw, what it rejected, and why. |
 | "AI-powered" as a selling point | The AI filter here can only **reject or downgrade** a setup, never create one, and the research says the edge it was supposed to add is not measurable. Still labelled as a filter, not an oracle. |
 
+## 7b-4. The design model (from the reference dashboard)
+
+The interface was rebuilt to the model of the dark portfolio screen you sent: near-black canvas, flat
+surfaces with 1px hairline borders, small grey sentence-case labels, **one very large number per
+screen**, and colour used only to mean something.
+
+- **Tokens live in one place** — `frontend/app/globals.css` (`--t-bg`, `--t-panel`, `--t-line`,
+  `--t-accent` mint `52 211 153`, `--t-red`, `--t-amber`, `--t-blue`) with `frontend/tailwind.config.ts`
+  mapping them to `terminal.*`. Change a colour once and every screen in both themes follows.
+- **Primitives** — `Stat.tsx` exports `Stat`, `Kpi`, `Panel`, `Badge`, `Segmented`, `SymDot`;
+  `EquityChart.tsx` is one chart used by the home hero and Results.
+- **Home hero** — portfolio value as the big number, cash + floating under it, four KPIs (total P/L,
+  today, open positions, worst case), and the equity line with a `1d / 7d / 30d / All` control that
+  really filters the stored curve (the caption states how many points are in the window, and an empty
+  window says so instead of drawing nothing).
+- **Rows** — hairline separators, hover tint, side as a mint/red pill, instruments with a small
+  coloured disc: the reference's table rhythm.
+
+Full contract, including what was refused: `documentation/DESIGN.md`.
+
 ## 7b-3. Which MetaTrader 5 brokers work — the honest answer
 
 **All of them, and none of them.** Nothing in this app is tied to a broker partnership, because there
