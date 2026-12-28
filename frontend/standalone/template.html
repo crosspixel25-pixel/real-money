@@ -1210,10 +1210,11 @@ function openConnect(reason) {
       normal browser tab. The live dashboard is already running at <b>http://localhost:3000</b>, and the API serves
       this same page at <b>http://localhost:8000/preview</b> where it connects by itself.</div>
     <label class="field" style="margin-top:10px"><span>API address</span>
-      <small>Leave blank when the API serves this page</small>
+      <small>Already filled in when your app serves this page — leave it exactly as it is</small>
       <input id="connbase" value="${esc(apiBase())}" placeholder="http://localhost:8000" /></label>
     <label class="field"><span>Password</span>
-      <small id="connhint">Personal installation: your single password. Nothing else.</small>
+      <small id="connhint">Your one app password (APP_PASSCODE) — not a broker or email password.
+        No email needed, no sign-up.</small>
       <input id="connpass" type="password" placeholder="your password" /></label>
     <label class="field" id="connemailrow" style="display:none"><span>Email</span>
       <small>only needed if this server is not in personal mode</small>
@@ -1264,7 +1265,11 @@ async function doConnect() {
     await poll(true);
     toast("Connected — buttons now act on the running app.", true);
   } catch (e) {
-    errBox.textContent = e.message;
+    const msg = String(e.message || e);
+    errBox.textContent = /not right|401/i.test(msg)
+      ? "That password is not right. It is the APP_PASSCODE your app was started with — " +
+        "change it by restarting the API with APP_PASSCODE=\"your-new-password\"."
+      : msg;
   }
 }
 
