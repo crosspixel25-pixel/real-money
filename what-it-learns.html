@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>What this bot actually learns — BOMEKI</title>
+<style>
+  :root { --bg:#0b0f12; --panel:#11171c; --line:#1e2831; --text:#e6edf3; --dim:#8b9aa7;
+           --accent:#22d3a6; --blue:#5b9cf8; --amber:#f2b544; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+          font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 22px 90px; }
+  header.bar { position:sticky; top:0; background:rgba(11,15,18,.92); backdrop-filter:blur(8px);
+                border-bottom:1px solid var(--line); padding:10px 22px; display:flex; gap:12px;
+                align-items:center; font-size:12.5px; color:var(--dim); z-index:5; }
+  header.bar b { color:var(--text); font-weight:600; }
+  header.bar a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:27px; line-height:1.25; margin:18px 0 10px; letter-spacing:-.01em; }
+  h2 { font-size:20px; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:22px 0 8px; color:var(--accent); }
+  h4 { font-size:14px; margin:18px 0 6px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
+  p { margin:10px 0; }
+  a { color:var(--blue); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em;
+          background:#0e1418; border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  pre { background:#0e1418; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; }
+  pre code { border:0; background:none; padding:0; }
+  blockquote { margin:16px 0; padding:11px 14px; border-left:3px solid var(--accent);
+                background:rgba(34,211,166,.06); border-radius:0 8px 8px 0; color:#d6e3ea; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--panel); font-weight:600; }
+  ul, ol { margin:10px 0 10px 22px; padding:0; }
+  li { margin:5px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:26px 0; }
+  .toc { margin:16px 0 22px; padding:12px 14px; background:var(--panel); border:1px solid var(--line);
+          border-radius:10px; font-size:13.5px; }
+</style></head><body>
+<header class="bar"><b>BOMEKI</b><span>·</span><span>What this bot actually learns</span>
+  <span style="margin-left:auto"><a href="/">← back to the dashboard</a></span></header>
+<div class="wrap">
+<h1>What this bot actually learns — and what it does not</h1>
+<p>You asked: <em>&quot;What exactly are you training? — AI bot that learns to trade automatically.&quot;</em></p>
+<p>The honest answer, because it decides whether you should give this thing money: <strong>there is no model being trained here.</strong> There is no TensorFlow or PyTorch graph, no neural network, no reinforcement-learning agent, and no gradient descent running overnight. What exists is a rule-based system with a small statistical quality filter on top, and that filter was measured and it <strong>lost money: −0.18R per trade</strong>. It is kept, switchable, and reported — not hidden — because you asked for evidence over assurance.</p>
+<p>If you want a trained model, this document also says exactly where it would slot in and what would have to be true first. That is the useful part.</p>
+<hr />
+<h2>The seven areas you listed, against the code that exists</h2>
+<table><thead><tr><th>Your area</th><th>What is here</th><th>Where</th><th>Honest status</th></tr></thead><tbody>
+<tr><td><strong>Market analysis</strong> — candlesticks, trends, support/resistance</td><td>Swing detection, trend structure (HH/HL/LH/LL), S/R clusters by touch count, candle patterns</td><td><code>analysis/structure.py</code>, <code>trading_engine/indicators.py::candlestick_patterns</code></td><td>Real and unit-tested</td></tr>
+<tr><td><strong>Technical indicators</strong> — RSI, MACD, EMA, VWAP, Bollinger</td><td>All five, plus SMA, ATR, ADX, stochastic, Ichimoku, Fibonacci, OBV</td><td><code>trading_engine/indicators.py</code></td><td>Real; boundaries defined, no look-ahead</td></tr>
+<tr><td><strong>Market structure</strong> — liquidity, order blocks, breakouts</td><td>BOS vs CHoCH, order blocks, fair value gaps, liquidity sweeps, breakout logic</td><td><code>analysis/structure.py</code>, <code>indicators.py::breakout</code></td><td>Geometry only; motive is refused</td></tr>
+<tr><td><strong>Quantitative analysis</strong> — probability, statistics, volatility</td><td>Permutation test, bootstrap CI, probabilistic Sharpe, drawdown series, ATR-based volatility, walk-forward validation</td><td><code>analysis/significance.py</code>, <code>research/run_validation.py</code></td><td>Real; refuses small samples</td></tr>
+<tr><td><strong>Machine learning</strong> — classification, regression, RL</td><td><strong>Nothing trained.</strong> A hand-weighted quality score (0–100) that gates signals</td><td><code>trading_engine/evaluation.py</code>, <code>ai_analysis/</code></td><td>Measured at <strong>−0.18R/trade</strong>. Off by one setting.</td></tr>
+<tr><td><strong>Risk management</strong> — sizing, stop-loss, drawdown</td><td>Size derived from stop distance, 0.25%/trade, −1% daily lock, −5% drawdown halt, monthly 12%</td><td><code>risk_management/risk_manager.py</code>, <code>config/risk.yaml</code></td><td>This is the strongest part of the system</td></tr>
+<tr><td><strong>Execution</strong> — APIs, orders, slippage</td><td>MT5 and Binance adapters, paper broker, slippage + commission model, retry, reconciliation</td><td><code>trading_engine/execution/*.py</code>, <code>costs.py</code></td><td>Real adapters; Binance is geo-blocked from some hosts and says so</td></tr>
+</tbody></table>
+<h2>The stack you listed, and what this project uses instead</h2>
+<table><thead><tr><th>Your list</th><th>This project</th><th>Why</th></tr></thead><tbody>
+<tr><td>Python</td><td>Python 3.11+</td><td>Same</td></tr>
+<tr><td><strong>Freqtrade</strong></td><td>Not used</td><td>Freqtrade is a full framework with its own config/strategy lifecycle. This project&#x27;s loop is ~600 readable lines you can audit; adopting Freqtrade would hide the risk logic that is the actual product. Ideas <em>were</em> borrowed (dry-run discipline, hyperopt-free caution).</td></tr>
+<tr><td><strong>CCXT</strong></td><td>Not used</td><td>Three venues are supported (MT5, Binance spot, Binance futures) with hand-written adapters. CCXT is excellent when you need 100 venues — and it would add a dependency that can change order semantics under you.</td></tr>
+<tr><td><strong>TensorFlow / PyTorch</strong></td><td>Not installed</td><td>There is no model. Installing a framework without a validated feature set is how projects get a 99% backtest and a 40% drawdown.</td></tr>
+<tr><td><strong>TradingView</strong></td><td>Not integrated</td><td>Charts are drawn locally (<code>lightweight-charts</code>); no paid data, no proprietary indicators, no account.</td></tr>
+</tbody></table>
+<h2>What &quot;learns to trade&quot; would actually require</h2>
+<p>In order, and none of it is skippable:</p>
+<ol>
+<li><strong>A labelled dataset that is not the backtest.</strong> For classification: features at bar <em>t</em>, label = did</li>
+</ol>
+<p>price reach +2R before −1R within N bars. Computed walk-forward, with the clearing of overlapping labels handled, or the model memorises the future.</p>
+<ol>
+<li><strong>Costs inside the labels.</strong> A label that ignores spread, commission and funding trains a model to</li>
+</ol>
+<p>predict a profit that does not exist. This repo&#x27;s own measured AI cost (−0.18R) is exactly what a cost-blind filter looks like.</p>
+<ol>
+<li><strong>A baseline to beat.</strong> Here it is: CORE 2018–2025, CAGR 31.6%, Sharpe 1.02, max drawdown 47.7%,</li>
+</ol>
+<p>walk-forward efficiency 0.15, out-of-sample −23.4%. A model that does not beat <em>that</em> on unseen data is not an improvement, it is a second opinion.</p>
+<ol>
+<li><strong>An honest test set, opened once.</strong> The sealed holdout exists in this repo (15.5% CAGR, Sharpe 0.62).</li>
+</ol>
+<p>Opening it repeatedly turns it into training data.</p>
+<ol>
+<li><strong>A kill criterion.</strong> Written before the experiment: &quot;if the permutation p-value is above 0.05 on the</li>
+</ol>
+<p>walk-forward sample, the model does not ship.&quot; <code>analysis/significance.py</code> is already there for it.</p>
+<p><strong>Where a model would plug in.</strong> One function: <code>signal_quality(features) -&gt; float</code> in <code>trading_engine/evaluation.py</code>. Everything upstream (features) and downstream (risk, execution) already exists and is tested. Swapping a hand-weighted score for a trained classifier changes one file — which is why the rest of the system was built to be boring and measurable first.</p>
+<p><strong>What it would take to convince me.</strong> Not a curve. A table: walk-forward p-value, bootstrap interval on mean R that excludes zero after costs, out-of-sample equity, and the same numbers with the model switched off. Anything less is the −0.18R story again, told more confidently.</p>
+<hr />
+<h2>One line for each promise this project will not make</h2>
+<ul>
+<li>&quot;Learns automatically&quot; — nothing here trains itself.</li>
+<li>&quot;Works with any broker&quot; — symbol names decide that, and the app checks yours.</li>
+<li>&quot;Guaranteed returns&quot; — the published walk-forward efficiency is 0.15; that is the opposite of a guarantee.</li>
+<li>&quot;AI-powered&quot; — the AI layer is measured at a loss and can be turned off in Settings.</li>
+</ul>
+<p style="margin-top:34px;font-size:12px;color:var(--dim)">Generated from
+<code>documentation/WHAT_THE_BOT_LEARNS.md</code> by <code>scripts_build_learn.py</code>.
+Educational material only — not investment advice.</p>
+</div></body></html>

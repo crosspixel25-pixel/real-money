@@ -282,6 +282,37 @@ here — without the claims that cannot be checked:
 | "Live trader map", "traders around the world" | **Not built.** It would be decoration. The equivalent honest signal is the Activity log: what the bot saw, what it rejected, and why. |
 | "AI-powered" as a selling point | The AI filter here can only **reject or downgrade** a setup, never create one, and the research says the edge it was supposed to add is not measurable. Still labelled as a filter, not an oracle. |
 
+## 7b-4b. Linking an account: two doors, and where the API key goes
+
+Set up → **Link account** is now a single screen with the choice made explicit:
+
+```
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ Binance            API keys  │   │ MetaTrader 5   Windows only  │
+│ Crypto — BTC, ETH, the rest  │   │ Forex, gold, indices         │
+│ · API key + secret           │   │ · login + password + server  │
+│ · Spot buy-only / Futures    │   │ · needs a Windows host       │
+│ · testnet first              │   │ · demo account first         │
+└──────────────────────────────┘   └──────────────────────────────┘
+```
+
+Pick one, and the form below it changes to that venue's real fields:
+
+- **Binance** — API key, API secret (or paste both in one box and they are split for you), Spot/Futures
+  switch, testnet switch, and **Test these keys now** (`POST /api/accounts/check-keys`) which performs a
+  real signed request and stores nothing. The report states the balance, whether the key can trade,
+  and whether it can **withdraw** — a key that can withdraw is flagged in red and must be fixed before
+  use. Then **Link this account**, which saves encrypted and immediately re-tests.
+- **MetaTrader 5** — account login, password, server name, terminal path. No API key exists for MT5 and
+  the screen says so; **Link and check the connection** returns the terminal's own answer.
+
+Below the form, **API keys stored on this server** lists what is saved: label, venue, testnet/live,
+`credential_hint` ("api key stored" / `••••4567`), with **test again**, **replace keys** and **remove**.
+Keys are encrypted with the server secret and are never returned by any endpoint — a test asserts the
+key and secret strings appear nowhere in the API response.
+
+New installations land on this screen instead of an empty account list.
+
 ## 7b-5. Open-source work we learned from, and what we actually took
 
 Reading the code of established open-source crypto projects is cheaper than inventing the same wheels.
@@ -314,6 +345,17 @@ does itself:
 **In the app:** new **Analysis** tab (`GET /api/analysis/{symbol}`, `/funding`, `/orderbook`,
 `/record/significance`) and the **eight-subject curriculum** at `documentation/CRYPTO_CURRICULUM.md`
 and `/eight-subjects.html`.
+
+## 7b-5b. "AI bot that learns to trade automatically" — what this actually is
+
+There is **no trained model** in this repository: no TensorFlow, no PyTorch, no RL agent. What exists is
+a rule-based system with a hand-weighted signal-quality score, and that score was measured at
+**−0.18R per trade**. It is switchable and reported rather than hidden.
+
+`documentation/WHAT_THE_BOT_LEARNS.md` (and `/what-it-learns.html`) maps each of the seven skill areas you
+listed to the file that implements it, says which ones are real, and spells out what training a model
+would require before it could be called an improvement: walk-forward labels, costs inside the labels, a
+baseline that must be beaten, a holdout opened once, and a kill criterion written in advance.
 
 ## 7b-6. The MetaTrader 5 terminal, as a real panel
 

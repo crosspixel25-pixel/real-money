@@ -1,6 +1,6 @@
 # BOMEKI AI TRADING BOT — Build report
 
-**Delivered:** complete source, running API + dashboard, 194 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
+**Delivered:** complete source, running API + dashboard, 199 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
 Docker configuration, Windows VPS instructions, documentation.
 
 Live now in this workspace: dashboard on `:3000` (Next.js), API on `:8000` (FastAPI, paper mode,
@@ -289,3 +289,18 @@ reports the actual error and that the MT5 panel tells the truth on a non-Windows
 
 Curriculum: `documentation/CRYPTO_CURRICULUM.md` → `/eight-subjects.html`, mapping each of the eight
 subjects to the file and function that implements it.
+
+---
+
+## Link-an-account screen and the "what is it learning" answer
+
+**Link account** (Set up → first tab, and where a new installation lands) presents the choice as two
+doors — Binance (API key + secret, spot/futures, testnet) and MetaTrader 5 (login/password/server/path,
+no API key exists) — with test-before-save, and below it a **store** section listing saved credentials
+masked, with replace/test/remove. Five tests lock the security properties: the key and secret never
+appear in any API response (`test_link_flow.py`), replacing keys keeps them secret, MT5 stores no API key.
+
+`documentation/WHAT_THE_BOT_LEARNS.md` → `/what-it-learns.html` answers the question directly: nothing is
+trained; the AI-quality score measures −0.18R/trade; Freqtrade, CCXT, TensorFlow and TradingView are
+deliberately not dependencies, with a reason for each; and it lists the five things that would have to be
+true before a model could ship.

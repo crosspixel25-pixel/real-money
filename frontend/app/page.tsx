@@ -177,7 +177,7 @@ export default function Page() {
                 onStart={startBot} onStop={stopBot} onScan={() => action(() => api.cycle())} />
             )}
             {tab === "setup" && (
-              <AccountsHub snap={snap} initialTab={newUser ? "guided" : "list"}
+              <AccountsHub snap={snap} initialTab={newUser ? "link" : "list"}
                 onRefresh={() => { load(); loadAccounts(); }} />
             )}
             {tab === "strategy" && <StrategyPanel simple={simple} />}

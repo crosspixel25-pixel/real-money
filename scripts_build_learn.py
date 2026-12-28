@@ -22,6 +22,11 @@ PAGES = [
         "outs": [ROOT / "frontend" / "public" / "learn.html", ROOT / "learn.html"],
     },
     {
+        "src": ROOT / "documentation" / "WHAT_THE_BOT_LEARNS.md",
+        "title": "What this bot actually learns",
+        "outs": [ROOT / "frontend" / "public" / "what-it-learns.html", ROOT / "what-it-learns.html"],
+    },
+    {
         "src": ROOT / "documentation" / "CRYPTO_CURRICULUM.md",
         "title": "The eight subjects",
         "outs": [ROOT / "frontend" / "public" / "eight-subjects.html", ROOT / "eight-subjects.html"],
