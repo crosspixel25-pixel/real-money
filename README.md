@@ -1,5 +1,10 @@
 # BOMEKI AI TRADING BOT
 
+**Repository:** <https://github.com/crosspixel25-pixel/real-money> · branch `main` · 191 files.
+Start with `HANDOFF.md` (state and next steps), `PROJECT_MAP.md` (what every file is), then the
+quickstart below.
+
+
 Automated, risk-first, multi-market trading platform for **MetaTrader 5** and **Binance**
 (Spot + USDT-M Futures).
 Python engine + FastAPI backend + Next.js 16 / React 19 dashboard, PostgreSQL persistence,
