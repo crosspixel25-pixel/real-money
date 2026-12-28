@@ -1,6 +1,6 @@
 # BOMEKI AI TRADING BOT — Build report
 
-**Delivered:** complete source, running API + dashboard, 147 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
+**Delivered:** complete source, running API + dashboard, 157 passing tests (1 skipped), a guided setup wizard and a simple/pro view toggle, PostgreSQL schema,
 Docker configuration, Windows VPS instructions, documentation.
 
 Live now in this workspace: dashboard on `:3000` (Next.js), API on `:8000` (FastAPI, paper mode,
@@ -221,7 +221,7 @@ Ideas worth taking from the vendor marketing pages, implemented without the unve
 
 ## Numbers
 
-* 147 tests, all green (`pytest tests`), ~20 s (15 core allocator, 13 strategy/preview, 11 trade flow,
+* 157 tests, all green (`pytest tests`), ~19 s (15 core allocator, 13 strategy/preview, 11 trade flow,
   6 personal-mode + research brief, 7 Binance linking, 13 news guard + CSV export).
 * Frontend on React 19.3.1 / Next.js 16.5.3; `npm run build` succeeds (static prerender, Turbopack).
 * 48 REST paths + 1 WebSocket endpoint (`api/openapi.json`).
@@ -251,3 +251,14 @@ The strategies are conventional technical rules, not a proven edge. Backtests on
 feed in this environment are random-walk artifacts and mostly lose money after costs — the engine
 reports that rather than hiding it. Profitability can only be assessed on real broker history,
 out-of-sample, with the same risk limits you intend to trade live.
+
+---
+
+## Broker compatibility: a check, not a partner list
+
+"Supported brokers" pages are marketing. This app ships the thing such a page is standing in for: it
+logs into the account and asks the terminal which symbols exist (`POST /api/accounts/{id}/symbol-map`),
+resolves them with `trading_engine/instruments/mapping.py` (exact → suffix → prefix → alias), reports
+what is missing, and refuses to guess when two candidates match. 10 tests cover the resolver and the
+endpoint's refusal paths; the engine rewrites its watchlist to the broker's names on start and records
+the ones it had to drop. Documentation: `documentation/MT5_BROKERS.md`, in-app at `/mt5-brokers.html`.

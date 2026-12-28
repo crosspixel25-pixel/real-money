@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MT5 brokers that work — BOMEKI</title>
+<style>
+  :root { --bg:#0b0f12; --panel:#11171c; --line:#1e2831; --text:#e6edf3; --dim:#8b9aa7;
+           --accent:#22d3a6; --blue:#5b9cf8; --amber:#f2b544; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+          font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 22px 90px; }
+  header.bar { position:sticky; top:0; background:rgba(11,15,18,.92); backdrop-filter:blur(8px);
+                border-bottom:1px solid var(--line); padding:10px 22px; display:flex; gap:12px;
+                align-items:center; font-size:12.5px; color:var(--dim); z-index:5; }
+  header.bar b { color:var(--text); font-weight:600; }
+  header.bar a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:27px; line-height:1.25; margin:18px 0 10px; letter-spacing:-.01em; }
+  h2 { font-size:20px; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:22px 0 8px; color:var(--accent); }
+  h4 { font-size:14px; margin:18px 0 6px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
+  p { margin:10px 0; }
+  a { color:var(--blue); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em;
+          background:#0e1418; border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  pre { background:#0e1418; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; }
+  pre code { border:0; background:none; padding:0; }
+  blockquote { margin:16px 0; padding:11px 14px; border-left:3px solid var(--accent);
+                background:rgba(34,211,166,.06); border-radius:0 8px 8px 0; color:#d6e3ea; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--panel); font-weight:600; }
+  ul, ol { margin:10px 0 10px 22px; padding:0; }
+  li { margin:5px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:26px 0; }
+  .toc { margin:16px 0 22px; padding:12px 14px; background:var(--panel); border:1px solid var(--line);
+          border-radius:10px; font-size:13.5px; }
+</style></head><body>
+<header class="bar"><b>BOMEKI</b><span>·</span><span>MT5 brokers that work</span>
+  <span style="margin-left:auto"><a href="/">← back to the dashboard</a></span></header>
+<div class="wrap">
+<h1>Which MetaTrader 5 brokers work — the honest answer</h1>
+<p><strong>All of them, and none of them.</strong> The platform talks to MT5 through the standard terminal protocol, so any broker whose terminal you can log into <em>can</em> work. What breaks integrations is never the brand — it is <strong>how that broker names its instruments</strong> and what it allows an automated client to do.</p>
+<p>Anyone shipping a &quot;supported brokers&quot; list is really shipping a list of accounts they happened to test. This document gives you something better: a three-minute check that tells you the truth about <em>your</em> account, and a way to judge whether the broker is safe to use at all.</p>
+<hr />
+<h2>1. What actually has to match</h2>
+<table><thead><tr><th>Requirement</th><th>What it means</th><th>Where the app checks it</th></tr></thead><tbody>
+<tr><td>The terminal runs</td><td>MetaTrader 5 must be running on a <strong>Windows</strong> host (<code>MetaTrader5</code> is a Windows-only package) with <em>Algo Trading</em> enabled</td><td>Set up → MT5 → <strong>Test connection</strong></td></tr>
+<tr><td>The login works</td><td>Account number, password, and the exact <strong>server</strong> name (e.g. <code>ICMarketsSC-Demo</code>)</td><td>same test, returns the terminal&#x27;s own error</td></tr>
+<tr><td>The symbols exist</td><td>Your broker&#x27;s names must resolve to the engine&#x27;s instruments — <code>EURUSD.a</code>, <code>EURUSDm</code>, <code>GOLD</code>, <code>WS30</code>, <code>USTEC</code> are all normal</td><td><strong>Symbol check</strong> (see below)</td></tr>
+<tr><td>The account allows trading</td><td>Some demo/prop accounts forbid EAs; some brokers require &quot;automated trading&quot; enabled per-account</td><td>Test connection reports <code>can_trade</code></td></tr>
+<tr><td>Minimum size is affordable</td><td>A $5-per-trade minimum on a $100 account is a $5 risk per trade — too much. The engine refuses rather than oversizing</td><td>the trade card states the risk in money before you confirm</td></tr>
+</tbody></table>
+<h3>Symbol naming — why it matters</h3>
+<p>The engine trades canonical names (<code>EURUSD</code>, <code>XAUUSD</code>, <code>US30</code>, <code>NAS100</code>). Brokers rename them:</p>
+<table><thead><tr><th>Instrument</th><th>Names you will actually see</th></tr></thead><tbody>
+<tr><td>Euro</td><td><code>EURUSD</code>, <code>EURUSD.a</code>, <code>EURUSDm</code>, <code>EURUSD.pro</code>, <code>#EURUSD</code>, <code>EURUSD_i</code></td></tr>
+<tr><td>Gold</td><td><code>XAUUSD</code>, <code>GOLD</code>, <code>GOLD.a</code>, <code>GOLD#</code>, <code>XAUUSD.pro</code></td></tr>
+<tr><td>Dow Jones</td><td><code>US30</code>, <code>DJ30</code>, <code>WS30</code>, <code>USA30</code>, <code>DOWJONES</code></td></tr>
+<tr><td>Nasdaq 100</td><td><code>NAS100</code>, <code>USTEC</code>, <code>US100</code>, <code>NDX100</code></td></tr>
+<tr><td>S&amp;P 500</td><td><code>SPX500</code>, <code>US500</code>, <code>SP500</code></td></tr>
+<tr><td>DAX</td><td><code>GER40</code>, <code>DE40</code>, <code>GER30</code>, <code>DAX40</code></td></tr>
+<tr><td>Oil</td><td><code>USOIL</code>, <code>WTI</code>, <code>WTICASH</code>, <code>CRUDE</code>, <code>BRENT</code></td></tr>
+</tbody></table>
+<p>The app resolves these automatically (<code>trading_engine/instruments/mapping.py</code>): exact match first, then short prefixes/suffixes, then known aliases. When two broker symbols match equally well it <strong>reports the ambiguity instead of guessing</strong> — picking the wrong instrument is not a risk worth automating.</p>
+<hr />
+<h2>2. The three-minute check for your account</h2>
+<ol>
+<li>Set up → <strong>MetaTrader 5</strong> → login, password, server, terminal path → <strong>Test connection</strong>.</li>
+</ol>
+<p>You get the terminal&#x27;s real answer, the account currency and whether trading is permitted.</p>
+<ol>
+<li>Press <strong>Check my symbol names</strong> (<code>POST /api/accounts/{id}/symbol-map</code>). It asks the terminal what</li>
+</ol>
+<p>it offers and returns, for each instrument you trade:</p>
+<pre><code>EURUSD  → EURUSD.a     suffix    digits 5   spread 12 pts   min lot 0.01   step 0.01
+XAUUSD  → GOLD.a       alias     digits 2   spread 22 pts   min lot 0.01   step 0.01
+NAS100  → USTEC        exact     digits 1   spread 15 pts   min lot 0.10   step 0.10
+US30    → (not offered)   → remove it from your watchlist, or ask the broker</code></pre>
+<ol>
+<li>Anything <strong>unmapped</strong> is not offered (or is named in a way nobody would guess): drop it from the</li>
+</ol>
+<p>watchlist. Anything <strong>ambiguous</strong> shows both candidates — pick one deliberately, in <code>config/instruments.yaml</code>.</p>
+<ol>
+<li>Start the engine. If mapping changed any names, the start response lists them under</li>
+</ol>
+<p><code>symbol_mapping</code>, and the Activity log records the ones the broker does not offer.</p>
+<p>That is the whole compatibility story. There is no brand list to consult.</p>
+<hr />
+<h2>3. Judging the broker itself (the part that actually costs people money)</h2>
+<p>Compatibility is easy. Counterparty risk is not. Before funding anything:</p>
+<ol>
+<li><strong>Find the legal entity, not the brand.</strong> Open the broker&#x27;s legal page and note the company name</li>
+</ol>
+<p>and its licence numbers per region. Brands operate several entities (<code>X Ltd</code> for the EU, <code>Y Ltd</code> offshore) offering very different protection.</p>
+<ol>
+<li><strong>Verify the licence in the regulator&#x27;s own register</strong> — never on the broker&#x27;s website alone:</li>
+</ol>
+<ul>
+<li>UK — FCA Financial Services Register: &lt;https://register.fca.org.uk&gt;</li>
+<li>EU — ESMA / national registers (CySEC: &lt;https://www.cysec.gov.cy&gt;, BaFin, Consob, …)</li>
+<li>Australia — ASIC Professional Register: &lt;https://asic.gov.au/online-services/search-asic-registers/&gt;</li>
+<li>South Africa — FSCA: &lt;https://www.fsca.co.za&gt;</li>
+<li>US (futures/FX) — NFA BASIC: &lt;https://www.nfa.futures.org/basicnet&gt;</li>
+<li>Offshore (many MT5 brands) — check what the licence actually promises; often little.</li>
+</ul>
+<ol>
+<li><strong>Check what protection you get</strong> in <em>your</em> country: negative-balance protection, segregated client</li>
+</ol>
+<p>funds, an investor compensation scheme, and leverage caps only exist where the licence requires them. Offshore entities frequently offer 500:1 leverage precisely because none of it applies.</p>
+<ol>
+<li><strong>Read the money rules</strong>: swap/financing rates, commission per lot, minimum deposit, and whether</li>
+</ol>
+<p>they allow scalping, hedging, EAs, and news trading — some accounts forbid exactly what a bot does.</p>
+<ol>
+<li><strong>Test with the smallest possible account first.</strong> One trade, one week. Withdrawal of a small</li>
+</ol>
+<p>amount, timed. If a withdrawal is slow or conditional, that is your answer about the broker, and it cost you almost nothing to learn.</p>
+<ol>
+<li><strong>Red flags, in order of severity:</strong> promises of guaranteed returns, &quot;managed&quot; returns with a</li>
+</ol>
+<p>profit split, no verifiable licence number, deposit-only crypto rails, pressure to increase the deposit, and any &quot;account manager&quot; who offers to trade for you.</p>
+<hr />
+<h2>4. Commonly used MT5 brokers — and why this list is not a recommendation</h2>
+<p>Traders routinely run MT5 accounts at Exness, IC Markets, Pepperstone, XM, HFM (HotForex), FXTM, Admiral Markets, AvaTrade, OANDA, and Octa. They differ enormously in regulator, entity, spreads, swap rates and whether EAs are welcome; two of them can share a name and offer completely different legal protection depending on where you sign up.</p>
+<p>So the app does not endorse any of them, and this document deliberately does not rank them. What it does is make the check cheap: the connection test and the symbol map tell you whether an account is usable in minutes, and Section 3 tells you whether it deserves your money.</p>
+<hr />
+<h2>5. What breaks in practice (and what the app says)</h2>
+<table><thead><tr><th>Symptom</th><th>Cause</th><th>Message you will see</th></tr></thead><tbody>
+<tr><td><code>MetaTrader5 package is not installed</code></td><td>Running on macOS/Linux, or the executor is not on Windows</td><td><em>&quot;Windows-only… deploy the execution service to a Windows VPS&quot;</em></td></tr>
+<tr><td>Login fails</td><td>Wrong <strong>server</strong> name, expired demo, or the terminal is not running</td><td>the terminal&#x27;s own error string</td></tr>
+<tr><td>Prices exist but no trades</td><td>Symbol names do not match the watchlist</td><td>symbol map lists them as <code>unmapped</code></td></tr>
+<tr><td><code>Invalid volume</code> / <code>Invalid stops</code></td><td>Broker&#x27;s min lot, lot step, or stop distance</td><td>engine refuses with the required minimum instead of oversizing</td></tr>
+<tr><td>&quot;Trade context busy&quot;</td><td>Another EA or manual action in the same terminal</td><td>logged, retried next cycle</td></tr>
+<tr><td>Works on demo, not live</td><td>Live account forbids EAs, or requires a setting on the broker&#x27;s site</td><td><code>can_trade: false</code> in the test result</td></tr>
+</tbody></table>
+<hr />
+<h2>6. Bottom line</h2>
+<ul>
+<li><strong>Compatibility:</strong> any MT5 broker you can log into; the app resolves the names and tells you what</li>
+</ul>
+<p>is missing. No brand list needed.</p>
+<ul>
+<li><strong>Safety:</strong> your job, not the app&#x27;s. Verify the entity and licence in the regulator&#x27;s register, test</li>
+</ul>
+<p>a small withdrawal, and never fund more than you would accept losing entirely.</p>
+<ul>
+<li><strong>The app&#x27;s promise:</strong> it will not pretend a symbol exists, will not oversize a trade to meet a</li>
+</ul>
+<p>minimum, and will not place an order it cannot explain.</p>
+<p><em>See also: <code>documentation/BROKER_SETUP.md</code> (terminal setup), <code>documentation/NEWS_GUARD.md</code> (event blackout), <code>documentation/RISK_MANUAL.md</code> (sizing).</em></p>
+<p style="margin-top:34px;font-size:12px;color:var(--dim)">Generated from
+<code>documentation/MT5_BROKERS.md</code> by <code>scripts_build_learn.py</code>.
+Educational material only — not investment advice.</p>
+</div></body></html>

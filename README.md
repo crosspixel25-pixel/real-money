@@ -261,6 +261,36 @@ here — without the claims that cannot be checked:
 | "Live trader map", "traders around the world" | **Not built.** It would be decoration. The equivalent honest signal is the Activity log: what the bot saw, what it rejected, and why. |
 | "AI-powered" as a selling point | The AI filter here can only **reject or downgrade** a setup, never create one, and the research says the edge it was supposed to add is not measurable. Still labelled as a filter, not an oracle. |
 
+## 7b-3. Which MetaTrader 5 brokers work — the honest answer
+
+**All of them, and none of them.** Nothing in this app is tied to a broker partnership, because there
+is none. MT5 is a protocol: if you can log into a terminal, the app can talk to that account. What
+actually decides whether *your* account works is **how that broker names its instruments** and whether
+it lets an automated client trade.
+
+So instead of a "supported brokers" list (which would just be a list of accounts somebody happened to
+try), the app does the check itself:
+
+| Step | What happens | Where |
+| --- | --- | --- |
+| 1 | Save the login, then **Save and check the connection** — the terminal's own answer comes back | Set up → MetaTrader 5 |
+| 2 | **Check my symbol names** asks the terminal what it offers and matches it | `POST /api/accounts/{id}/symbol-map` |
+| 3 | Unmapped instruments are listed; ambiguous ones are shown as candidates, never guessed | same response |
+| 4 | Starting the engine rewrites the watchlist to the broker's names and logs what it had to drop | `symbol_mapping` in the start response |
+
+The resolver (`trading_engine/instruments/mapping.py`) tries exact → short suffix (`EURUSD.a`,
+`EURUSDm`) → prefix (`#EURUSD`) → known alias (gold `XAUUSD`/`GOLD`, Dow `US30`/`DJ30`/`WS30`,
+Nasdaq `NAS100`/`USTEC`, oil `USOIL`/`WTI`). Anything with two equally good candidates is reported as
+**ambiguous** and left alone — choosing the wrong instrument automatically is not a risk this project
+takes.
+
+What the app still will not do: claim it is endorsed by any broker, pretend a symbol exists that your
+broker does not offer, or oversize a trade to meet a broker's minimum lot.
+
+The full guide, including how to verify a broker's licence in the regulator's own register and what
+red flags mean (guaranteed returns, "account managers", offshore leverage) is in
+`documentation/MT5_BROKERS.md` and at `/mt5-brokers.html` inside the app.
+
 ## 7c. Learn the markets
 
 `documentation/MARKETS_CURRICULUM.md` is a nine-module curriculum written for a beginner but pitched

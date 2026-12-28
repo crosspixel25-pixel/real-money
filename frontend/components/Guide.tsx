@@ -127,6 +127,21 @@ export default function Guide({ snap, onRefresh, onHome }: {
     }
   }, [venue, apiKey, apiSecret, testnet, leverage]);
 
+  /* ---------------- symbol names (MT5 only) ---------------- */
+  const [symbols, setSymbols] = useState<any>(null);
+  const [symbolBusy, setSymbolBusy] = useState(false);
+  const checkSymbols = useCallback(async () => {
+    if (!accountId) return;
+    setSymbolBusy(true);
+    try {
+      setSymbols(await api.symbolMap(accountId));
+    } catch (e: any) {
+      setSymbols({ ok: false, detail: e.message });
+    } finally {
+      setSymbolBusy(false);
+    }
+  }, [accountId]);
+
   /* ---------------- test ---------------- */
   const runTest = useCallback(async (id: number) => {
     setBusy("test"); setError(""); setReport(null);
@@ -348,6 +363,13 @@ export default function Guide({ snap, onRefresh, onHome }: {
 
           {venue === "mt5" && (
             <div className="space-y-3">
+              <div className="rounded-lg border border-terminal-blue/30 bg-terminal-blue/[0.06] px-3 py-2 text-[12px] leading-relaxed">
+                <b className="text-terminal-blue">Any MT5 broker works — what matters is the symbol
+                names.</b>{" "}
+                <a href="/mt5-brokers.html" target="_blank" rel="noopener" className="text-terminal-accent underline">
+                  How to check yours in three minutes →
+                </a>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Account number (login)" value={login} onChange={setLogin} placeholder="e.g. 51234567" />
                 <Field label="Password" value={password} onChange={setPassword} placeholder="your MT5 password" type="password" />
@@ -392,6 +414,60 @@ export default function Guide({ snap, onRefresh, onHome }: {
           {busy === "test" && <Spinner text="Talking to the exchange…" />}
 
           {report && <ReportCard report={report} venue={venue} />}
+
+          {venue === "mt5" && accountId && (
+            <div className="rounded-lg border border-terminal-line p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={checkSymbols} disabled={symbolBusy}
+                  className="px-3 py-1.5 rounded-lg border border-terminal-accent/60 text-terminal-accent text-[12px] font-semibold hover:bg-terminal-accent/10 disabled:opacity-50">
+                  {symbolBusy ? "Asking the terminal…" : "Check my symbol names"}
+                </button>
+                <span className="text-[11px] text-terminal-dim">
+                  Brokers rename instruments (EURUSD.a, GOLD, WS30). This asks your terminal what it
+                  actually offers — no orders are placed.
+                </span>
+              </div>
+              {symbols && (
+                <div className="mt-2 text-[12px]">
+                  {symbols.ok ? (
+                    <>
+                      <div className="text-terminal-accent font-semibold">
+                        {Object.keys(symbols.mapped || {}).length} of{" "}
+                        {Object.keys(symbols.mapped || {}).length + (symbols.unmapped?.length || 0)}{" "}
+                        instruments found on your account.
+                      </div>
+                      <ul className="mt-1 space-y-0.5">
+                        {Object.entries(symbols.mapped || {}).map(([want, got]) => (
+                          <li key={want} className="flex gap-1.5">
+                            <span className="text-terminal-accent">✓</span>
+                            <span><b>{want}</b> → {String(got)}</span>
+                          </li>
+                        ))}
+                        {(symbols.unmapped || []).map((want: string) => (
+                          <li key={want} className="flex gap-1.5">
+                            <span className="text-terminal-amber">!</span>
+                            <span><b>{want}</b> is not offered by this broker — remove it from the
+                              watchlist.</span>
+                          </li>
+                        ))}
+                        {(symbols.ambiguous || []).map((a: any) => (
+                          <li key={a.expected} className="flex gap-1.5">
+                            <span className="text-terminal-red">✕</span>
+                            <span><b>{a.expected}</b> is ambiguous: {a.candidates.join(" / ")} — pick
+                              one deliberately rather than letting the app guess.</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <div className="rounded border border-terminal-amber/50 bg-terminal-amber/5 px-2 py-1.5 leading-relaxed">
+                      {symbols.detail}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {report && !report.ok && (
             <div className="text-[12.5px] leading-relaxed text-terminal-text/85 border border-terminal-line rounded-lg p-3 space-y-1.5">

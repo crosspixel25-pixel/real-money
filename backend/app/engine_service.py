@@ -132,6 +132,25 @@ class EngineService:
             if not live_venue and not MT5_AVAILABLE and not settings.allow_synthetic_data:
                 raise RuntimeError("synthetic venue disabled (ALLOW_SYNTHETIC_DATA=false) and no broker account selected")
             broker = build_broker(acct, cfg, cfg.mode)
+            # MT5 brokers rename instruments (EURUSD.a, GOLD, WS30). Ask the terminal what it offers
+            # and trade the names it actually has instead of failing every signal on a missing symbol.
+            symbol_report = None
+            if venue == "mt5":
+                try:
+                    from trading_engine.instruments.mapping import map_instruments
+                    available = broker.symbols()
+                    report = map_instruments([c.symbol for c in cfg.instruments], available)
+                    for c in cfg.instruments:
+                        if c.symbol in report["mapped"]:
+                            c.symbol = report["mapped"][c.symbol]
+                    symbol_report = {"mapped": report["mapped"], "unmapped": report["unmapped"],
+                                     "ambiguous": report["ambiguous"]}
+                    if report["unmapped"]:
+                        self._log("warning", "service",
+                                  f"{len(report['unmapped'])} instrument(s) are not offered by this "
+                                  f"broker: {', '.join(report['unmapped'])}")
+                except Exception as e:
+                    symbol_report = {"error": f"symbol mapping skipped: {e}"}
             eng = TradingEngine(cfg, broker=broker, event_sink=self._on_event, notifier=self._notify)
             if cfg.mode is TradingMode.LIVE:
                 if not live_phrase or not eng.authorize_live(live_phrase):
@@ -151,7 +170,8 @@ class EngineService:
                     "venue": venue, "account": self.active_account,
                     "live_data": venue != "paper",
                     "supports_short": getattr(eng.broker, "supports_short", True),
-                    "instruments": [c.symbol for c in eng.instruments.enabled()]}
+                    "instruments": [c.symbol for c in eng.instruments.enabled()],
+                    "symbol_mapping": symbol_report}
 
     def stop(self) -> dict:
         with self._lock:

@@ -847,6 +847,90 @@
         }
       }
     },
+    "/api/accounts/{account_id}/symbol-map": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Symbol Map",
+        "description": "Which of your broker's symbols correspond to the instruments this engine trades.\n\nBrokers rename things \u2014 `EURUSD.a`, `GOLD`, `WS30`, `USTEC`. This asks the terminal what it\nactually offers and matches it, rather than shipping a \"supported brokers\" list that would be\nfiction. Ambiguity is reported, never guessed.",
+        "operationId": "symbol_map_api_accounts__account_id__symbol_map_post",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Account Id"
+            }
+          },
+          {
+            "name": "limit_per_minute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit Per Minute"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SymbolMapIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/engine/status": {
       "get": {
         "tags": [
@@ -4185,6 +4269,20 @@
         },
         "type": "object",
         "title": "StartIn"
+      },
+      "SymbolMapIn": {
+        "properties": {
+          "symbols": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Symbols",
+            "description": "instruments you want to trade; empty = the engine's own watchlist"
+          }
+        },
+        "type": "object",
+        "title": "SymbolMapIn"
       },
       "ValidationError": {
         "properties": {

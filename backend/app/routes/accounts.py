@@ -219,3 +219,65 @@ def delete_account(account_id: int, user: User = Depends(get_current_user), db: 
     db.add(AuditLog(user_id=user.id, action="account_deleted", detail={"account_id": account_id}))
     db.commit()
     return {"ok": True}
+
+
+class SymbolMapIn(BaseModel):
+    symbols: list[str] = Field(default_factory=list,
+                               description="instruments you want to trade; empty = the engine's own watchlist")
+
+
+@router.post("/{account_id}/symbol-map")
+def symbol_map(account_id: int, body: SymbolMapIn | None = None,
+               user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Which of your broker's symbols correspond to the instruments this engine trades.
+
+    Brokers rename things — `EURUSD.a`, `GOLD`, `WS30`, `USTEC`. This asks the terminal what it
+    actually offers and matches it, rather than shipping a "supported brokers" list that would be
+    fiction. Ambiguity is reported, never guessed.
+    """
+    from datetime import datetime, timezone
+    from ..security import decrypt_secret
+    from trading_engine.instruments.mapping import map_instruments
+
+    acct = db.query(BrokerAccount).filter(BrokerAccount.id == account_id,
+                                          BrokerAccount.user_id == user.id).first()
+    if not acct:
+        raise HTTPException(status_code=404, detail="account not found")
+    if acct.venue != "mt5":
+        raise HTTPException(status_code=409, detail=(
+            f"symbol mapping is a MetaTrader 5 concern; this account is on {acct.venue}. "
+            "Binance and paper use canonical names, so there is nothing to map."))
+    if not MT5_AVAILABLE:
+        raise HTTPException(status_code=409, detail=(
+            "the MetaTrader5 package is not installed on this host (it is Windows-only), so the "
+            "terminal cannot be asked which symbols it offers. Run the executor on a Windows machine "
+            "or VPS — see documentation/BROKER_SETUP.md."))
+    broker = MT5Broker(acct.terminal_path, acct.login, decrypt_secret(acct.credentials_enc), acct.server)
+    try:
+        if not broker.connect():
+            raise HTTPException(status_code=409, detail="the terminal refused the login; check login/server/password")
+        available = broker.symbols()
+        wanted = [s.strip().upper() for s in (body.symbols if body else []) if s.strip()]
+        if not wanted:
+            from trading_engine.config import DEFAULT_INSTRUMENTS
+            wanted = [c.symbol for c in DEFAULT_INSTRUMENTS]
+        report = map_instruments(wanted, available)
+        details = []
+        for expected, resolved in report["mapped"].items():
+            info = broker.symbol_info(resolved)
+            details.append({"expected": expected, "broker_symbol": resolved,
+                            "digits": getattr(info, "digits", None),
+                            "spread_points": getattr(info, "spread_points", None),
+                            "volume_min": getattr(info, "volume_min", None),
+                            "volume_step": getattr(info, "volume_step", None)})
+        db.add(AuditLog(user_id=user.id, action="symbol_map_checked",
+                        detail={"account_id": acct.id, "mapped": len(report["mapped"]),
+                                "unmapped": report["unmapped"]}))
+        db.commit()
+        return {"ok": True, "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "broker_symbols_offered": len(available), **report, "symbol_info": details}
+    finally:
+        try:
+            broker.shutdown()
+        except Exception:
+            pass
