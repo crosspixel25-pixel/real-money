@@ -88,6 +88,10 @@ export const api = {
   logs: () => request("/api/logs"),
   feasibility: () => request("/api/feasibility"),
   updateRisk: (body: any) => request("/api/settings/risk", { method: "PUT", body: JSON.stringify(body) }),
+  settings: () => request("/api/settings"),
+  saveSettings: (values: any, apply = false) =>
+    request("/api/settings", { method: "PUT", body: JSON.stringify({ values, apply }) }),
+  resetSettings: () => request("/api/settings/reset", { method: "POST" }),
   backtest: (body: any) => request("/api/backtest/run", { method: "POST", body: JSON.stringify(body) }),
   compare: (body: any) => request("/api/backtest/compare", { method: "POST", body: JSON.stringify(body) }),
   walkForward: (body: any) => request("/api/backtest/walk-forward", { method: "POST", body: JSON.stringify(body) }),

@@ -86,26 +86,49 @@ against the broker's own execution response and position list.
 Add an account in the dashboard: **Accounts → paste credentials → save & test → use this + start**.
 Guide: `documentation/BINANCE_SETUP.md` (Binance) and `documentation/BROKER_SETUP.md` (MT5).
 
-## 3. Quick start (development, no MT5 needed)
+## 3. Quick start — one command
 
 ```bash
 git clone <repo> && cd bomeki-trading-bot
-cp .env.example .env          # edit SECRET_KEY at minimum
-
-pip install -r backend/requirements.txt
-cd frontend && npm install && cd ..
-
-# terminal 1 - backend (SQLite by default in .env for dev, Postgres for production)
-set -a; source .env; set +a
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
-
-# terminal 2 - dashboard
-cd frontend && BACKEND_URL=http://127.0.0.1:8000 npm run dev
+./install.sh          # or: make quickstart
+./start.sh            # or: make dev
 ```
 
-Open http://localhost:3000 and sign in with the seeded demo account
-`demo@bomeki.ai` / `demo-password-123` (change `DEMO_PASSWORD` or set `SEED_DEMO_USER=false`
-before exposing the app).
+`./install.sh` is the whole install. In order, and it stops at the first failure rather than
+pretending: checks python 3.10+ and node 18+, writes `.env` **only if there is none** (generating a
+readable login password and a `SECRET_KEY`, and pointing the database at a local SQLite file so there
+is no Postgres to install), installs the python and javascript packages, creates the tables, runs the
+test suite so you know the install is sound and not just finished, then prints your password.
+
+`./start.sh` boots the API (`:8000`) and the dashboard (`:3000`) in one window with the same
+environment, refuses to start if a port is taken, both in one terminal, and `Ctrl-C` stops both. It
+prints the mode (`paper` = simulated money) and the password it will accept.
+
+| You want | Command |
+|---|---|
+| everything, one command | `make quickstart` then `make dev` |
+| the API only (no dashboard) | `./start.sh --api-only` |
+| different ports | `./start.sh --port 3100 --api-port 8100` |
+| skip the self-test during install | `./install.sh --no-test` |
+| reinstall from scratch | `rm -rf .venv .env frontend/node_modules` and run it again |
+| Postgres + Docker instead | `make docker-up` (see §4) |
+
+The manual route (what the script does):
+
+```bash
+cp .env.example .env          # edit SECRET_KEY at minimum
+pip install -r backend/requirements-dev.txt
+cd frontend && npm install && cd ..
+set -a; source .env; set +a
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 &
+(cd frontend && BACKEND_URL=http://127.0.0.1:8000 npm run dev)
+```
+
+Full platform notes, ports and failure messages: [`documentation/INSTALL.md`](documentation/INSTALL.md).
+
+**Then, in the app:** `Set up` (add or connect an account — everything starts in practice mode),
+`Settings` (every limit in one place, each with what it does and whether it needs a restart),
+`? what does this mean` (plain-language help anywhere).
 
 Without MetaTrader 5 on the host, the engine runs **paper mode on a deterministic synthetic feed**
 and the dashboard shows a permanent `SIMULATED DATA` banner. No trade is ever reported as a real fill.
@@ -459,6 +482,44 @@ Destructive actions ask first (one stray tap cannot close your trades), the mode
 words, and the glossary is a button rather than a manual.
 
 Step-by-step walkthrough for someone who has never traded: **`documentation/USER_GUIDE.md`**.
+
+## 7d. Settings — every knob in one place, and it means what it says
+
+One screen, generated from one list. `backend/app/routes/settings.py` holds a **registry** of 15
+settings in 4 groups — `risk`, `engine`, `protection`, `trading` — and each entry carries its label,
+range, unit, default, plain-language help text and whether it needs an engine restart. `GET
+/api/settings` returns that registry *and* the current value *and* where that value came from. The
+screen renders whatever the registry says, so a control cannot exist in the interface without a
+validated, persisted value behind it.
+
+| Group | Settings | Applied |
+|---|---|---|
+| **Risk limits** | risk per trade, daily loss limit, max drawdown, max open positions, max trades per day, minimum reward:risk | on restart |
+| **How the bot looks for trades** | scan interval, AI quality filter on/off, minimum quality score, only trade in session | on restart |
+| **Event protection** | news blackout before / after, block medium-impact events too | **live, immediately** |
+| **What is traded** | enabled strategies (7), enabled instruments | on restart |
+
+Three promises the screen keeps, each visible in the UI:
+
+1. **Nothing is stored that is out of range.** Every write is validated server-side; an out-of-range
+   value returns `422` with a per-field reason (`must be between 0.01 and 5.0`) and is *not* stored.
+   The screen also checks locally first, so you see `allowed: 0.01 – 5 %` under the field you typed
+   into rather than after a round trip.
+2. **Save and Save & apply now are different, and say so.** `Save` stores the value; it takes effect
+   the next time the engine starts. `Save & apply now` also restarts the engine — and the restart
+   happens in the background, because reconnecting a broker is not instant. The button reads
+   "applying… waiting for the engine", then the note reports what actually happened, including the
+   seconds it took, or the failure. It never says "applied" before the engine is actually back.
+3. **The value you see afterwards is the value the server read back.** Every field shows where its
+   number comes from: *in use now* (the running engine), *saved* (you chose it), or *default*.
+
+`reset to defaults` clears the saved rows **and** the `risk_configs` row the engine reads on start,
+resets the live news guard, and restarts the engine with the defaults — one store left behind would
+make the button lie, which it used to. Every change is written to the audit log. **Nothing in
+Settings can place an order.**
+
+Tests: `tests/test_settings_api.py` (registry completeness, read-back, per-field rejection of
+out-of-range values, unknown keys, the apply/restart contract, reset).
 
 ## 9. Trading with your own account (the 60-second version)
 

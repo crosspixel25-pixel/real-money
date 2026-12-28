@@ -9,64 +9,52 @@ It is written to be self-sufficient: it says where the code is, how to run it, w
 ## You are taking over the BOMEKI trading bot
 
 **Project root:** `/home/user/bomeki-trading-bot` (Python 3 trading engine + FastAPI backend + Next.js
-dashboard + a self-contained HTML dashboard). Git repo on branch `main`, single commit `94f0204`,
-171 tracked files, clean tree, remote `origin` = `https://github.com/crosspixel25-pixel/Tradebot.git`.
+dashboard + a self-contained HTML dashboard). Git repo on branch `main`, remote `origin` =
+`https://github.com/crosspixel25-pixel/real-money.git` (mirror: `Tradebot`).
 
-**The state you inherit: everything builds, everything that looks clickable really works, 121 tests
-pass.** Nothing is half-finished except one thing: **the push to GitHub**, which is blocked on a
-credential (see *Your first task*).
+**The state you inherit: everything builds, every button does what it says, 207 tests pass (1 skip),
+and both repos are pushed.** There is no blocked work item — the push that older copies of this file
+describe was completed with a per-repo deploy key.
+
+Two commands run the whole thing:
+
+```bash
+./install.sh      # once: .env + password + dependencies + database + self-test   (make quickstart)
+./start.sh        # every time: API :8000 + dashboard :3000 in one window        (make dev)
+```
 
 ---
 
-### 1. Your first task — land the push
+### 1. Your first task — keep the bar, don't clear a backlog
 
-The commit exists locally; GitHub has never received it. The sandbox has no GitHub credential, so
-every push fails with `Permission denied (publickey)` (SSH) or `could not read Username` (HTTPS).
-
-Three ways to finish it, in order of preference:
-
-1. **Deploy key.** A keypair already exists in the sandbox at `~/.ssh/bomeki_deploy` (+ `.pub`), and
-   `~/.ssh/config` is pinned to it for `github.com`. Get the public key added at
-   *Repo → Settings → Deploy keys → Add deploy key*, tick **Allow write access**. Public key:
-   `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCWnw0lcGwuRC4y714VZi6DTrJ5nCT9B03Hrovq8wQ2 bomeki-deploy@arena`
-   Fingerprint: `SHA256:7Zc1Sx7IBW51n/4xGhPMmdO6chQVIkvT3dT7bBT/sbE`. Then:
-   `cd /home/user/bomeki-trading-bot && git push -u origin main`
-   Test the credential first with `ssh -T git@github.com` — it must answer
-   *"successfully authenticated"*, not *"Permission denied (publickey)"*.
-2. **Fine-grained PAT** scoped to that repo, *Contents: read & write*. Use it once, then tell the
-   owner to revoke it:
-   `git push https://<TOKEN>@github.com/crosspixel25-pixel/Tradebot.git main`
-3. **Owner pushes it themselves** from `tradebot.bundle` (complete, verified history; 4.6 MB, in
-   `/home/user/`):
-   `git clone tradebot.bundle tradebot && cd tradebot && git remote set-url origin https://github.com/crosspixel25-pixel/Tradebot.git && git push -u origin main`
-
-Do **not** run `git init` / "first commit" with only a README in that repo — it is already a full
-history here and you would create two unrelated roots.
+There is no outstanding fix. The standing bar is the one in §6: **no dead buttons, no fake success,
+beginner-readable, evidence over assurance**. Before you add anything, run `./install.sh` (it runs the
+suite) and click through the app: login → `Set up` → `Settings` → `Analysis` → `Test ideas`. If a
+button does nothing, that is the bug.
 
 ---
 
 ### 2. Run it
 
 ```bash
-# API (must be restarted after any Python edit — a running server does not hot-reload)
 cd /home/user/bomeki-trading-bot
-DATABASE_URL="sqlite:///./bomeki_dev.db" ENV=dev TRADING_MODE=paper MAX_TRADES_PER_DAY=10 \
-  uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
-
-# Dashboard (Next.js; needs allowedDevOrigins already configured in frontend/next.config.mjs)
-cd frontend && npm run dev          # :3000  → dashboard
-                                    # :8000/preview → standalone HTML dashboard
-
-# Tests, typecheck, build, export
-python3 -m pytest tests -q          # 121 passed
-cd frontend && npx tsc --noEmit && npm run build
-python3 scripts_export_dashboard_html.py    # regenerates dashboard-preview.html
+./install.sh                 # safe to re-run; never overwrites an existing .env
+./start.sh                   # API :8000 + dashboard :3000, Ctrl-C stops both
+./start.sh --api-only        # API only
+./start.sh --port 3100 --api-port 8100
 ```
 
-Demo login: `demo@bomeki.ai` / `demo-password-123`. Paper mode only; no real money anywhere.
-Environment traps: SQLite can go read-only → `rm -f *.db` then restart the API; never `pkill -f
-uvicorn` (it kills the shell step) — use the process manager; don't delete `.next` while a dev
-server runs.
+Login is the password in `.env` (`APP_PASSCODE`) — one password, no email (`PERSONAL_MODE=1`).
+
+```bash
+./.venv/bin/python -m pytest tests -q          # 207 passed, 1 skipped
+cd frontend && npx tsc --noEmit && npm run build
+./.venv/bin/python scripts_build_project_map.py    # regenerates PROJECT_MAP.md
+```
+
+Environment traps: SQLite can go read-only → `rm -f *.db` then restart; never `pkill -f uvicorn` (it
+kills the shell step) — use the process manager; don't delete `.next` while a dev server runs; the API
+does **not** hot-reload, so restart it after every Python edit.
 
 ---
 
@@ -95,7 +83,7 @@ Layers:
 - **`research/`** — the data pipeline and validation runs (`RESULTS.md`), data in `research/data/`.
 - **`documentation/`** — API, ARCHITECTURE, RISK_MANUAL, STRATEGY_EXPLAINED, USER_GUIDE, LIMITATIONS,
   BROKER_SETUP, BINANCE_SETUP, DEPLOYMENT, TESTING.
-- **`tests/`** — 121 tests.
+- **`tests/`** — 207 tests, 1 skipped.
 
 ---
 
@@ -119,31 +107,42 @@ Layers:
 
 ---
 
-### 5. The feature most recently built and browser-verified: "Find me a trade"
+### 5. Features most recently built and browser-verified
 
-One button (both UIs). It scans **all** markets server-side, runs strategies + AI filter + risk
-rules, and **stops to ask for confirmation** before any order exists.
+**Settings — one registry, two buttons that mean different things.** `backend/app/routes/settings.py`
+holds a registry of **15 settings in 4 groups** (`risk`, `engine`, `protection`, `trading`); each entry
+carries label, range, unit, default, help text and whether it needs a restart. `GET /api/settings`
+returns the schema + current values + a per-field `source` (`saved` / `engine` / `default`), and
+`frontend/components/Settings.tsx` renders whatever the registry says — so no control can exist
+without a validated value behind it.
 
-Contract:
+* `PUT /api/settings {values, apply}` validates → persists → optionally restarts. Out of range →
+  **422** with per-field reasons, nothing stored. Unknown key → `unknown setting`.
+* The restart runs in **one background thread** and reports itself (`GET /api/settings → job.state =
+  running / done / failed`). The button reads "applying… waiting for the engine", the screen polls,
+  then states what happened and how long it took. Before this it blocked the request for 16–30 s
+  behind a frozen "resetting…" label, which is what "a button that lies" looks like from the outside.
+* `reset to defaults` clears `app_settings` **and** the `risk_configs` row the engine reads, resets the
+  live news guard, and reports defaults + `sources = default`.
+* Event protection (news blackout) applies **live**; everything else needs the restart, and the badge
+  says which.
+* Verified in a browser: invalid `0.4 → 99` blocked with `allowed: 0.01 – 5 %`; `Save & apply` → field
+  reads back `0.4`, note *"saved — engine restarted in paper mode on paper and is running with these
+  values (0.4s)"*; `reset` → field reads back `0.25`, *"defaults restored — … (2.3s)"*, unsaved badge
+  gone. Tests: `tests/test_settings_api.py`.
 
-- `POST /api/trade/proposal` → `{ok, reason, proposal, rejected[], scanned, setups, equity, venue,
-  live, live_authorized, limits}`, where `limits = {trades_today, max_trades_per_day, open_positions,
-  max_open_positions}` and `proposal` carries `review_until` and `bot_holds_new_entries`.
-  It executes nothing.
-- `POST /api/trade/confirm {id}` places it, after re-validating: unknown/used id, 180 s expiry, price
-  drift > 25% of the stop distance, risk re-check, duplicate bar, AI filter re-run.
-- Verified live in a browser: search → honest "no trade" with the *actual* blocker → "close the open
-  trade and search again" → confirm card (`BTCUSD SELL`, entry 92,079.2, stop 92,527.3, target
-  91,210, size 0.005, risk $21.95 = 0.22%, reward 2R, expiry countdown) → **Yes** →
-  *"Trade placed. Opened SELL BTCUSD 0.005 with a stop at 92501.7 and a target at 91162.8"*,
-  positions 0 → 1. Reproduced on the standalone page too (EURUSD SELL, 0 → 1, no console errors).
-- Two product bugs found and fixed during that verification, both covered by tests:
-  **the autonomous loop could steal the last free position slot while a human was reading the
-  offer** (fixed with `_user_review_until` in `engine.py`), and **the standalone page redrew itself
-  every 4 s under the cursor, swallowing clicks** (fixed with a render lock while a dialog is open or
-  a request is in flight).
-- Practice-balance top-up now resets `day_start_equity`, so a $10k top-up is no longer displayed as
-  "$9,895 profit today".
+**Install & connect — two commands, no config file to write by hand.** `install.sh` checks python
+3.10+/node 18+, writes `.env` with a generated readable password (`amber-ridge-4021` style) and a
+random `SECRET_KEY` pointing at local SQLite, installs `backend/requirements-dev.txt` into `.venv` and
+`frontend/node_modules`, creates the tables, runs the suite, prints the password. `start.sh` boots both
+processes in one window with port checks. Connecting a broker stays a deliberate in-app step
+(`Set up → Connect`), never something the installer does for you.
+
+**"Find me a trade"** (earlier, still live): `POST /api/trade/proposal` scans every market and executes
+nothing; `POST /api/trade/confirm {id}` re-validates (expiry, drift, risk, duplicate bar, AI filter)
+before placing. Two product bugs found during that verification are fixed and covered: the autonomous
+loop could steal the last free slot while a human read the offer, and the standalone page redrew under
+the cursor and swallowed clicks.
 
 ---
 
@@ -182,15 +181,16 @@ Contract:
 
 ### 8. Sensible next steps
 
-1. Land the push (§1) and confirm the file list on GitHub.
-2. `pip install -r requirements.txt` on a clean machine and run the README quickstart end to end —
-   the credibility claim is only as good as a fresh-clone walkthrough.
-3. Verify a real broker path: a Binance testnet key, or MT5 on a Windows box. That is the single
-   biggest unverified surface in the product.
-4. Optional: wire the standalone `/preview` page to the `supabase`/`vercel` connectors the owner has
-   enabled for hosted dashboards — no code exists for that yet.
-5. Keep `README.md` §4b/§7b, `BUILD_REPORT.md` and the test count in sync with reality; they are
-   currently accurate (121 tests).
+1. **Fresh-clone walkthrough.** `git clone` into an empty directory, run `./install.sh && ./start.sh`,
+   log in with the printed password. The credibility of the install claim is only as good as that run.
+2. **Verify a real broker path** — a Binance testnet key, or MT5 on a Windows box. Still the single
+   biggest unverified surface: no real order has ever been placed from here (sandbox IP is 451-blocked
+   for Binance; the `MetaTrader5` package is Windows-only).
+3. **Watch the SQLite write contention.** During engine restarts a background performance snapshot can
+   log `database is locked` (SQLAlchemy retries, nothing is lost). If it ever bites, the honest fix is
+   WAL mode (`PRAGMA journal_mode=WAL`) or moving to Postgres via `make docker-up`.
+4. Keep `README.md`, `BUILD_REPORT.md`, `PROJECT_MAP.md` and the test count in sync with reality — they
+   are currently accurate (207 passed, 1 skipped).
 
 ---
 

@@ -28,10 +28,10 @@ class Settings:
     trading_mode: str = os.getenv("TRADING_MODE", "paper")          # backtest | paper | live
     data_source: str = os.getenv("DATA_SOURCE", "auto")             # auto | mt5 | synthetic
     initial_capital: float = float(os.getenv("INITIAL_CAPITAL", "95"))
-    scan_interval_sec: int = int(os.getenv("SCAN_INTERVAL_SEC", "20"))
+    scan_interval_sec: int = int(os.getenv("SCAN_INTERVAL_SEC", "15"))
     auto_start_engine: bool = _b("AUTO_START_ENGINE", True)
     allow_synthetic_data: bool = _b("ALLOW_SYNTHETIC_DATA", True)
-    session_filter_enabled: bool = _b("SESSION_FILTER_ENABLED", False)
+    session_filter_enabled: bool = _b("SESSION_FILTER_ENABLED", True)
 
     # risk defaults (persisted per user in risk_configs)
     risk_per_trade_pct: float = float(os.getenv("RISK_PER_TRADE_PCT", "0.25"))

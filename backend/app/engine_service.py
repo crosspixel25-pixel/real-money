@@ -33,13 +33,18 @@ class EngineService:
 
     def build_config(self, mode: str | None = None, risk: dict | None = None,
                      instruments: list[dict] | None = None, strategies: list[str] | None = None,
-                     session_filter: bool | None = None, source_binance: bool = False) -> EngineConfig:
+                     session_filter: bool | None = None, source_binance: bool = False,
+                     overrides: dict | None = None) -> EngineConfig:
         mode = (mode or settings.trading_mode).lower()
         risk = risk or {}
+        overrides = overrides or {}
         cfg = EngineConfig(
             mode=TradingMode(mode),
             initial_capital=settings.initial_capital,
-            scan_interval_sec=settings.scan_interval_sec,
+            scan_interval_sec=int(overrides.get("scan_interval_sec", settings.scan_interval_sec)),
+            ai_filter_enabled=bool(overrides.get("ai_filter_enabled",
+                                                 getattr(settings, "ai_filter_enabled", True))),
+            min_signal_quality=float(overrides.get("min_signal_quality", 60.0)),
             session_filter_enabled=settings.session_filter_enabled if session_filter is None else session_filter,
             risk=RiskConfig(
                 risk_per_trade_pct=float(risk.get("risk_per_trade_pct", settings.risk_per_trade_pct)),
@@ -118,7 +123,7 @@ class EngineService:
 
     def start(self, mode: str | None = None, risk: dict | None = None, instruments=None,
               strategies=None, session_filter=None, live_phrase: str | None = None,
-              account=None, account_id: int | None = None) -> dict:
+              account=None, account_id: int | None = None, overrides: dict | None = None) -> dict:
         with self._lock:
             if self._engine and self._engine.running:
                 return {"ok": True, "already_running": True, "mode": self._engine.cfg.mode.value,
@@ -126,6 +131,7 @@ class EngineService:
             acct = self.resolve_account(account, account_id)
             venue = (acct.venue if acct else "paper") or "paper"
             cfg = self.build_config(mode, risk, instruments, strategies, session_filter,
+                                    overrides=overrides,
                                     source_binance=venue.startswith("binance"))
             # never silently fall back to synthetic data unless explicitly permitted
             live_venue = venue != "paper"
