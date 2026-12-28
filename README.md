@@ -218,7 +218,7 @@ the command line so it survives restarts:
 
 ```bash
 # .env   — this file is never committed
-APP_PASSCODE=marble-lantern-6686
+APP_PASSCODE=your-password-here
 ```
 
 ```bash
